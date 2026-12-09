@@ -2,23 +2,25 @@
 
 | 属性 | 值 |
 |---|---|
-| 版本 | v1.0 |
-| 日期 | 2026-10-21 |
-| 状态 | ADR-044已确认七项交互，D4归档；运行验证另行执行 |
+| 版本 | v1.1 |
+| 日期 | 2026-12-09 |
+| 状态 | v1.0 ADR-044确认归档；v1.1 UX 动线重设计增量（仅受影响页更新，其余页规格冻结） |
 | App / 模块 | UniGate Web / unigate |
-| 输入 | API v0.3、OpenAPI0.3.0、ADR-042/043/044 |
+| 输入 | API v0.4、OpenAPI0.3.0（sha256=11bbf80b…冻结）、ADR-042/043/044、navigation-ia.md v1.0、PRD v1.1 §9 |
 | 检查依据 | 用户已采用的项目机械＋人工检查，不冒称原版FX/CH/GL全通过 |
 
 ## 1. 页面组织与组件语义
 
 五业务角色共用会话与授权入口；shared不是新增角色。33个页面/工作区按六份角色/共享规格归档。管理端侧栏+活动工作区；移动端单列；工作人员扫描台和kiosk分别组织。此处使用Vue通用组件语义（列表、抽屉、表单、状态卡、扫码区），不要求ScmCardPage或特定UI库，不生成Vue源码。
 
+v1.1（UX 动线重设计）壳层规则：根路径 `/` 为公开门户（未登录见「工作人员登录+活动报名」两入口，已登录直进角色默认落地）；未登录访问工作区路由由守卫直接重定向 `/login?redirect=` 回原页，无中间提示页；侧栏五组（个人/活动管理/检票/只读统计/平台管理）23 条目配内联 SVG 单色线性图标（品牌绿系，16px/stroke1.6/currentColor），分组层次靠间距不加装饰；负责人活动工作区页头新增「创建→名单→票证→检票→统计」流水线条（见 organizer 规格壳层节）；动效 token --motion-1/--motion-2 与 prefers-reduced-motion 失效规则见 shared 规格应用壳节。以上均为呈现层，33 页契约路由与字段绑定不变。
+
 ### 路由与页面索引
 
 | ID | 页面 | 路由 | 角色 | 布局 | 详情 |
 |---|---|---|---|---|---|
 | S01 | 登录 | /login | ADMIN,ORGANIZER,CHECKER,READER | mobile_form | [shared](shared/unigate/unigate.md) |
-| S02 | 修改本人密码 | /account/password | ADMIN,ORGANIZER,CHECKER,READER | dialog | [shared](shared/unigate/unigate.md) |
+| S02 | 修改本人密码 | /account/password | ADMIN,ORGANIZER,CHECKER,READER | page（内嵌 /settings，v1.1 由 dialog 改页内表单） | [shared](shared/unigate/unigate.md) |
 | S03 | 我的有效授权 | /account/access | ORGANIZER,CHECKER,READER | responsive_list | [shared](shared/unigate/unigate.md) |
 | S04 | 领取检票终端 | /terminal/activate | ANONYMOUS | mobile_form | [shared](shared/unigate/unigate.md) |
 | A01 | 账号与活动授权 | /admin/accounts | ADMIN | management_list | [admin](admin/unigate/unigate.md) |
@@ -50,6 +52,13 @@
 | P02 | 我的报名与入场码 | /me/party | PARTICIPANT | ticket_status | [participant](participant/unigate/unigate.md) |
 | P03 | 找回本组入口 | /e/:eventId/recover | PARTICIPANT | mobile_form | [participant](participant/unigate/unigate.md) |
 | P04 | 自助检票 | /terminal/kiosk | PARTICIPANT | kiosk | [participant](participant/unigate/unigate.md) |
+
+呈现路由（v1.1，非契约页，不占用 33 页契约、不新增操作）：
+
+| 呈现路由 | 页面 | 绑定 | 布局 | 规格 |
+|---|---|---|---|---|
+| / | 公开门户 | 无（静态呈现，无操作） | public_portal | [shared](shared/unigate/unigate.md) |
+| /settings | 设置 | 契约页 S02（规范路由 /account/password 永久重定向至此，同组件渲染） | settings_page | [shared](shared/unigate/unigate.md) |
 
 ## 2. 查询、表单与字段规则
 
@@ -124,3 +133,4 @@ kiosk成功显示5秒后清当前组，点“完成”立即清；未提交空�
 | v0.1 | 2026-10-21 | 初始草案 | 33页路由/字段/动作/角色/状态及恢复；供七项集中确认，未运行Vue/后端/设备。 |
 | v1.0 | 2026-10-21 | 确认归档 | ADR-044集中采用七项及默认流程，复跑项目检查后独立执行Gate1；无运行测试声明 |
 | v1.0注记 | 2026-10-21 | Gate1一致性 | 细化409处理中与确定拒绝的不同恢复路径，避免新ID重复写；接口不变。 |
+| v1.1 | 2026-12-09 | UX 动线重设计增量 | 受影响页仅 shared（S01 守卫回跳、S02 dialog→页内表单、新增公开门户/设置/应用壳三节）与 organizer（新增工作区流水线条壳层节）；索引补 S02 布局变更与 /、/settings 两条呈现路由；admin/checker/reader/participant 四份规格与 page-contracts.json 冻结不动，33 页契约路由/字段/操作零变更。输入 navigation-ia.md v1.0、PRD v1.1 §9。 |

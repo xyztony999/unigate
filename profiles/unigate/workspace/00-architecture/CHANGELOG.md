@@ -29,3 +29,8 @@
 ## 2026-11-24
 
 - ADR-048 后端全量重写为 Go（go-vue3：gin/slog/pgx，单二进制 cmd/unigate + internal/，替换 backend/），动机为 2核2G/3Mbps 服务器 JVM 内存占用；建立在 ADR-047 重划分基线（BA/AA v0.5、FL v1.1、领域模型 v2.0、API v0.4）之上。PostgreSQL 18（pgx）与 Vue 3 前端不变，25表DDL语义不变。85操作 wire 契约（路径/DTO/枚举/DDL）与重划分基线逐结构一致（仅 x-aa-submodules 域标签/描述差异），33页PageSpec不变，前端零改动；go-vue3 通用API规约让位于既有契约。Go 实现+测试（142测试/41集成，-race净，service覆盖69.9%，修复5个真实bug）+部署/dev工具适配（CI setup-go、Linux交叉编译、systemd/reset/nginx PORT=8090、文档去JRE）已完成，Java Maven结构移除（git可恢复）；Gate2重判WARN放行。更新 knowledge/architecture-choices 技术与集成节、design-decisions ADR-048、api-unigate.md 技术候选与 section-6、INDEX；详见 05-reports/gate2-unigate-2026-11-24.md 与 delivery-unigate-go-2026-11-24.md。
+
+## 2026-12-09
+
+- navigation-ia.md v1.0（UX 动线重设计 D1 增量，呈现层，新增文件）：登录动线——未登录访问工作区路由由「请先登录」中间卡（frontend/src/App.vue:36）改为路由守卫直跳 /login?redirect=，登录后回原页；redirect 仅接受站内路径（拒绝 //、反斜杠、协议与 /login 自身），非法回退现行角色默认落地（LoginView.vue:8 不变）。根路径 / 由重定向 /manage/events（router.ts:8）改为公开门户：未登录两入口（工作人员登录→/login、活动报名说明卡——活动页由 UUID 链接直达，eventId 为 UUID（backend/internal/store/keyvault.go:42），契约无匿名活动目录），已登录直接进角色默认落地。侧栏五组（个人/活动管理/检票/只读统计/平台管理）23 条目补内联 SVG 单色线性图标（Icon 组件，24 网格/16px/stroke 1.6/currentColor，零新依赖）与视觉层次方案（纯文本分组标题靠间距分层、active 沿用 green-soft 不加指示条、移动端横向滚动不变）；个人组简化为 设置+我的有效授权——设置页 /settings 聚合改密页内表单+深色模式+账号信息+退出，契约页 S02 规范路由 /account/password 保留并重定向 /settings。新增动效 token --motion-1/--motion-2/--ease-out（页面淡入、模态/确认框过渡）与 prefers-reduced-motion 强化；沿用既有深绿与 dark mode 变量体系，零新增颜色 token，不引入组件库。
+- BA/AA/FL 业务内容零改动（基线 v0.5/v0.5/v1.1 不动）；85 操作契约、25 表 DDL、33 页 PageSpec、Go 后端冻结。活动管理页状态流水线条（阶段→路由映射已随 navigation-ia.md §7 固定）、设置页页内构成、动画逐页应用移交 D4 增量。更新 knowledge/architecture-choices 技术与集成节、workspace/INDEX.md 架构 stage。

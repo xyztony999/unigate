@@ -3,6 +3,7 @@ import { confirmState, resolveConfirm } from '../lib/confirm'
 </script>
 <template>
   <Teleport to="body">
+    <Transition name="pop">
     <div v-if="confirmState.open" class="modal-backdrop confirm-backdrop" @click.self="resolveConfirm(false)">
       <section class="confirm-dialog" role="alertdialog" aria-modal="true" :aria-label="confirmState.title">
         <h2>{{ confirmState.title }}</h2>
@@ -15,5 +16,6 @@ import { confirmState, resolveConfirm } from '../lib/confirm'
         </div>
       </section>
     </div>
+    </Transition>
   </Teleport>
 </template>

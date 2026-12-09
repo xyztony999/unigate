@@ -61,9 +61,9 @@ def main():
     check('aa-fl-api-pages-map', len(fl) == len({f for f, _ in fl}) == 43 and len(aa_leaves) == 23
           and {a for _, a in fl} == aa_leaves == {a for o in ops.values() for a in o['aa']}
           and page_fl == {f for f, _ in fl}, '23 AA leaves / 43 FL functions map to API and 33 pages without new modules')
-    check('prd-acceptance', len(set(re.findall(r'\| (AC-\d+) \|', doc['prd']))) == 16
+    check('prd-acceptance', len(set(re.findall(r'\| (AC-\d+) \|', doc['prd']))) == 20
           and all(role in doc['prd'] for role in ['系统管理员', '活动负责人', '检票员', '校方只读', '参与者']),
-          '16 PRD acceptance scenarios and all five roles present; qualitative completeness manually reviewed')
+          '20 PRD acceptance scenarios (v1.1, ADR-048 UX 增量后) and all five roles present; qualitative completeness manually reviewed')
     roots = ['Event', 'RegistrationParty', 'ImportBatch', 'SourceConnection', 'Device', 'ExportJob', 'CleanupRun', 'Account']
     check('domain-api-roots', all(n in doc['domain'] and n in doc['api'] for n in roots)
           and all(n in doc['domain'] for n in ['聚合根', '值对象', '过程数据', '子流程 I/O', '关联领域对象']),

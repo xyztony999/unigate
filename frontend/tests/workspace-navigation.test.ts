@@ -3,6 +3,7 @@ import { defineComponent } from 'vue'
 import { mount,flushPromises } from '@vue/test-utils'
 import { createMemoryHistory,createRouter } from 'vue-router'
 import WorkspaceView from '../src/views/WorkspaceView.vue'
+import SettingsView from '../src/views/SettingsView.vue'
 import { contract,operations } from '../src/lib/contract'
 import { identity,getPending } from '../src/lib/api'
 vi.mock('../src/lib/confirm',()=>({askConfirm:vi.fn(async()=>true)}))
@@ -20,7 +21,7 @@ beforeEach(()=>{
  }))
 })
 afterEach(()=>{vi.unstubAllGlobals()})
-async function workspace(pageId:string,path?:string){const page=contract.pages.find(p=>p.id===pageId)!;const blank=defineComponent({template:'<p>目标页面</p>'});const router=createRouter({history:createMemoryHistory(),routes:[{path:page.route,name:page.id,component:WorkspaceView,meta:{page}},{path:'/login',component:blank},{path:'/manage/events/:eventId/settings',component:blank},{path:'/other',component:blank}]});await router.push(path||page.route);await router.isReady();const wrapper=mount(defineComponent({template:'<RouterView />'}),{global:{plugins:[router],stubs:{teleport:true}}});await flushPromises();return{wrapper,router}}
+async function workspace(pageId:string,path?:string){const page=contract.pages.find(p=>p.id===pageId)!;const blank=defineComponent({template:'<p>目标页面</p>'});const router=createRouter({history:createMemoryHistory(),routes:[{path:page.route,name:page.id,component:pageId==='S02'?SettingsView:WorkspaceView,meta:{page}},{path:'/login',component:blank},{path:'/manage/events/:eventId/settings',component:blank},{path:'/other',component:blank}]});await router.push(path||page.route);await router.isReady();const wrapper=mount(defineComponent({template:'<RouterView />'}),{global:{plugins:[router],stubs:{teleport:true}}});await flushPromises();return{wrapper,router}}
 describe('已知成功后的工作区导航',()=>{
  it('改密响应前阻止离开；成功后清会话并跳到重新登录',async()=>{
   mutationOp='PasswordChange';const{wrapper,router}=await workspace('S02');const fields=wrapper.findAll('input[type=password]');expect(fields).toHaveLength(2)
@@ -55,7 +56,7 @@ describe('已知成功后的工作区导航',()=>{
   mutationOp='PasswordChange';const{wrapper,router}=await workspace('S02');const fields=wrapper.findAll('input[type=password]');await fields[0].setValue('old-password-long');await wrapper.findAll('input[type=password]')[1].setValue('new-password-long');await wrapper.find('form').trigger('submit');await flushPromises()
   finish(new Response(JSON.stringify({code:'SERVER_ERROR',message:'结果待确认'}),{status:503}));await flushPromises();await router.push('/other');expect(router.currentRoute.value.path).toBe('/account/password');expect(getPending()?.action).toBe('PasswordChange');expect(wrapper.findAll('button').some(b=>b.text()==='查询原操作结果')).toBe(false)
   const anchor=wrapper.find('a[target=_blank]');expect(anchor.attributes('href')).toBe('/login');expect(anchor.attributes('rel')).toContain('noopener')
-  const originalId=getPending()!.operationId;await wrapper.findAll('button').find(b=>b.text()==='查看原操作')!.trigger('click');await flushPromises();await wrapper.findAll('button').find(b=>b.text()==='重试原操作')!.trigger('click');await flushPromises()
+  const originalId=getPending()!.operationId;await wrapper.findAll('button').find(b=>b.text()==='重试原操作')!.trigger('click');await flushPromises()
   finish(new Response(JSON.stringify({code:'AUTH_REQUIRED',message:'请重新登录'}),{status:401}));await flushPromises();expect(getPending()?.operationId).toBe(originalId);expect(wrapper.text()).toContain('结果待确认');wrapper.unmount()
  })
 })

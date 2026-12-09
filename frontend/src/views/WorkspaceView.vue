@@ -12,6 +12,22 @@ const route=useRoute(),router=useRouter(),page=computed(()=>route.meta.page as O
 const results=ref<Record<string,any>>({}),selected=ref<Obj>({}),context=ref<Obj>({}),form=ref<Obj>({}),active=ref(''),busy=ref(false),error=ref(''),notice=ref(''),modal=ref(false),unknown=ref(!!getPending()),pairingQr=ref(''),pairingLink=ref(''),queryQr=ref(''),currentPage=ref(1),selectedRows=ref<string[]>([]),viewOp=ref(''),eventStatus=ref(''),policy=ref<Obj>(),grants=ref<Obj[]>([])
 const roles=computed(()=>identity.staff?.roles.map(enumCode)||[])
 const eventId=computed(()=>String(route.params.eventId||context.value.eventId||''))
+// 工作区流水线条（organizer 规格 v1.1 壳层节）：创建→名单→票证→检票→统计，仅负责人 O01—O17 页头显示；
+// 当前阶段由页面既有活动状态推导（不新增查询），各段点击即普通跳转，不绕过守卫与状态机。
+const PIPELINE:{key:string;label:string}[]=[{key:'create',label:'创建'},{key:'list',label:'名单'},{key:'ticket',label:'票证'},{key:'gate',label:'检票'},{key:'stats',label:'统计'}]
+const showPipeline=computed(()=>roles.value.includes('ORGANIZER')&&/^O(?:0[1-9]|1[0-7])$/.test(String(page.value.id)))
+const pipelineStage=computed(()=>{const st=eventStatus.value
+ if(!st)return ''
+ if(st==='DRAFT')return 'create'
+ if(st==='READY'){const rs=results.value.EventDetail?.registrationStartsAt;const t=rs?Date.parse(rs):NaN;return !Number.isNaN(t)&&t>Date.now()?'create':'list'}
+ if(st==='CHECKIN_OPEN'||st==='CHECKIN_PAUSED')return 'gate'
+ if(st==='ENDED'||st==='ARCHIVED')return 'stats'
+ return ''})
+const ticketLit=computed(()=>Object.values(results.value).some((v:Obj)=>!!v&&!Array.isArray(v)&&(!!v.ticketToken||!!v.access?.ticketToken||!!v.ticket?.ticketToken)))
+const pipelineItems=computed(()=>{const base='/manage/events/'+eventId.value;const party=String(route.params.partyId||selected.value.partyId||context.value.partyId||'')
+ return PIPELINE.map(seg=>({key:seg.key,label:seg.label,
+  to:seg.key==='create'?'/manage/events':!eventId.value?'':seg.key==='list'?base+'/reviews':seg.key==='ticket'?(party?base+'/parties/'+party:base+'/parties'):seg.key==='gate'?base+'/gate':base+'/statistics',
+  current:pipelineStage.value===seg.key,lit:seg.key==='ticket'&&ticketLit.value}))})
 const pageOps=computed(()=>page.value.operations.filter((n:string)=>!['SessionMe','Logout','SessionBootstrap','EventOptions','MyGrantList'].includes(n)||n===page.value.primary))
 const dataOps=computed(()=>pageOps.value.filter((n:string)=>!operations[n].mutation))
 const actions=computed(()=>pageOps.value.filter((n:string)=>operations[n].mutation&&operations[n].roles.some((r:string)=>roles.value.includes(r))))
@@ -145,6 +161,7 @@ onBeforeUnmount(()=>{results.value={};selected.value={};form.value={};pairingQr.
 </script>
 <template>
  <section>
+  <nav v-if="showPipeline" class="pipeline" aria-label="活动流程阶段"><template v-for="(seg,index) in pipelineItems" :key="seg.key"><span v-if="index" class="pipeline-sep" aria-hidden="true">→</span><RouterLink v-if="seg.to" :to="seg.to" class="pipeline-seg" :class="{current:seg.current,lit:seg.lit&&!seg.current}">{{seg.label}}</RouterLink><span v-else class="pipeline-seg" :class="{current:seg.current,lit:seg.lit&&!seg.current}" aria-disabled="true">{{seg.label}}</span></template></nav>
   <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="notice" class="notice" role="status">{{notice}}</p>
   <div v-if="unknown" class="unknown-panel"><h2>结果待确认</h2><p>请先核对原操作，勿重新发起相同操作。</p><button v-if="pendingEvent" :disabled="busy" @click="resolveUnknown">查询原操作结果</button><p v-else>此操作需保留原填写内容，使用下方按钮重试同一次操作。若页面已刷新或会话失效，请在独立登录页使用当前有效密码登录，由管理员核对原记录；勿重复创建。</p><a v-if="!pendingEvent" class="button secondary" href="/login" target="_blank" rel="noopener noreferrer">打开独立登录页核对</a><button v-if="active&&form.operationId" class="secondary" :disabled="busy" @click="retryOriginal">重试原操作</button></div>
   <p v-if="page.id==='C02'" class="notice">查找到报名信息后，请参与者出示原入场码。无法出示时，请由活动负责人核对并补发。</p>
@@ -164,6 +181,6 @@ onBeforeUnmount(()=>{results.value={};selected.value={};form.value={};pairingQr.
   <section v-if="Object.keys(selected).length" class="card"><div class="card-heading"><h2>当前选择</h2><button class="quiet" :disabled="busy||unknown" @click="selected={}">取消选择</button></div><ResultDisplay :value="selected"/><ResultDisplay v-if="results.PartyDetail&&selected.reviewId" :value="results.PartyDetail"/></section>
   <section v-if="pairingQr" class="card pairing-card"><h2>领取检票终端</h2><p>请在目标手机或平板扫码领取。领取信息仅一次有效，请妥善保管。</p><img :src="pairingQr" alt="检票终端领取二维码"><button class="secondary" @click="copyPairing">复制领取链接</button><button class="quiet" @click="pairingQr='';pairingLink=''">关闭领取信息</button></section>
   <section v-if="queryQr" class="card pairing-card"><h2>本组入口</h2><img :src="queryQr" alt="本组入口二维码"><button class="quiet" @click="queryQr=''">关闭</button></section>
-  <Teleport to="body"><div v-if="modal" class="modal-backdrop" @click.self="close"><section class="modal" role="dialog" aria-modal="true" :aria-label="operations[active]?.summary"><div class="card-heading"><h2>{{operations[active]?.summary}}</h2><button class="quiet" :disabled="busy||unknown" @click="close" aria-label="关闭">关闭</button></div><form @submit.prevent="submit"><DynamicFields v-model="form" :definition="defForDisplay()" :page="page" :operation="active" :options="options" :locked="locked" :time-zone="results.EventDetail?.timeZone||'Asia/Shanghai'"/><p v-if="active==='BatchCommit'" class="notice">将整批提交 {{selectedRows.length}} 行；发生冲突时整批退回。</p><p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="unknown" class="alert">结果待确认，请关闭弹层后核对原操作。</p><div class="form-actions"><button type="button" class="secondary" :disabled="busy" @click="unknown?modal=false:close()">{{unknown?'查看原操作':'取消'}}</button><button :disabled="busy||unknown">{{busy?'正在处理…':operations[active]?.mutation?'确认提交':'查询'}}</button></div></form></section></div></Teleport>
+  <Teleport to="body"><Transition name="pop"><div v-if="modal" class="modal-backdrop" @click.self="close"><section class="modal" role="dialog" aria-modal="true" :aria-label="operations[active]?.summary"><div class="card-heading"><h2>{{operations[active]?.summary}}</h2><button class="quiet" :disabled="busy||unknown" @click="close" aria-label="关闭">关闭</button></div><form @submit.prevent="submit"><DynamicFields v-model="form" :definition="defForDisplay()" :page="page" :operation="active" :options="options" :locked="locked" :time-zone="results.EventDetail?.timeZone||'Asia/Shanghai'"/><p v-if="active==='BatchCommit'" class="notice">将整批提交 {{selectedRows.length}} 行；发生冲突时整批退回。</p><p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="unknown" class="alert">结果待确认，请关闭弹层后核对原操作。</p><div class="form-actions"><button type="button" class="secondary" :disabled="busy" @click="unknown?modal=false:close()">{{unknown?'查看原操作':'取消'}}</button><button :disabled="busy||unknown">{{busy?'正在处理…':operations[active]?.mutation?'确认提交':'查询'}}</button></div></form></section></div></Transition></Teleport>
  </section>
 </template>

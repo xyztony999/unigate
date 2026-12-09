@@ -2,11 +2,11 @@
 
 | 属性 | 值 |
 |---|---|
-| 版本 | v1.0 |
-| 日期 | 2026-10-21 |
-| 状态 | ADR-044确认七项交互，D4归档；设计规格，运行验证另行执行 |
+| 版本 | v1.1 |
+| 日期 | 2026-12-09 |
+| 状态 | v1.0 ADR-044确认归档；v1.1 UX 动线重设计增量（登录守卫、公开门户、设置聚合、侧栏图标、动效），S03/S04 及字段绑定冻结不变 |
 | App / 模块 | UniGate Web / unigate |
-| 输入 | API v0.3 / OpenAPI0.3.0；ADR-042/043/044 |
+| 输入 | API v0.4 / OpenAPI0.3.0（sha256=11bbf80b…冻结）；ADR-042/043/044；navigation-ia.md v1.0、PRD v1.1 §9 |
 | 类型 | 业务流程+来源集成+只读报表；页面使用本栈组件语义，不套用SCM引擎 |
 
 全局规则、完整状态机及枚举索引见../../README.md；字段类型由page-contracts.json与OpenAPI精确绑定。表中系统字段不作为普通输入显示，所有按钮仍由服务端鉴权/校验。
@@ -17,7 +17,7 @@
 
 进入：同源HTTPS；按角色及事件授权进入，深链重新鉴权，不凭客户端路由授权限。
 
-页面组织：登录后按角色进入活动/管理，首次改密优先；此页业务身份ANON，工作人员角色只表示登录后的去向。
+页面组织：登录后按角色进入活动/管理，首次改密优先；此页业务身份ANON，工作人员角色只表示登录后的去向。v1.1 登录守卫：本页读取 `redirect` 查询参数（工作区路由被守卫重定向时携带，URL 编码），登录成功后回该原页；redirect 仅接受站内路径（单个 `/` 开头，拒绝 `//`、反斜杠、携带协议及 `/login` 自身，只保留 path+query），非法或缺失回退角色默认落地（mustChangePassword→设置页；ADMIN→/admin/accounts；ORGANIZER→/manage/events；CHECKER/READER→/account/access）。`passwordChanged` 提示条保留。
 
 ### 查询、表单与系统绑定
 
@@ -71,11 +71,11 @@
 
 ## S02 修改本人密码
 
-路由`/account/password`；角色：ADMIN, ORGANIZER, CHECKER, READER；布局：dialog；FL：共享会话/终端流程。
+路由`/account/password`（规范契约路由，永久重定向呈现路由 `/settings`，见「设置」节）；角色：ADMIN, ORGANIZER, CHECKER, READER；布局：page_form（v1.1 由 dialog 改为页内表单，嵌入设置页）；FL：共享会话/终端流程。
 
 进入：同源HTTPS；按角色及事件授权进入，深链重新鉴权，不凭客户端路由授权限。
 
-页面组织：旧密码/新密码双输入，成功失效旧会话后重新登录，不显示密码。
+页面组织：v1.1 起不再以弹窗承载，改密表单为设置页内的独立表单区块：原密码/新密码双输入，成功失效旧会话后重新登录，不显示密码。mustChangePassword 时路由守卫强制进入 `/settings`，改密完成前其他工作区路由不可达。
 
 ### 查询、表单与系统绑定
 
@@ -272,6 +272,72 @@
 
 触控/无障碍：触控目标至少48 CSS px、文字+图标表达状态、键盘可操作、错误关联字段、数字输入整数；相机拒绝有工作人员辅助或扫码枪路径。
 
+## 公开门户（/，呈现路由）
+
+路由`/`；角色：ANONYMOUS（已登录工作人员不停留，守卫重定向角色默认落地）；布局：public_portal；FL：无新功能（既有公开入口的聚合落地页）。
+
+进入：无登录守卫；404 兜底到 `/`，按登录态分流（未登录落门户、已登录落默认工作台）。
+
+页面组织：复用公开壳（`.public-shell`）与 ThemeToggle。品牌标识 + 两张入口卡：
+
+1. 工作人员登录（图标 log-in）→ `/login`。文案：「管理活动、名单与现场检票。」按钮「登录」。
+2. 活动报名（图标 ticket，说明卡，无点击目标）。文案：「报名和入场码通过主办方发给你的链接或二维码直接打开；找不到链接时联系活动负责人。」另加一行：「链接形如 `/e/活动编号/register`，通常在报名通知或二维码里。」
+
+门户不提供活动目录、搜索或活动编号输入：活动页由 UUID 链接直达，公开侧不暴露活动存在性。页脚：「UniGate 活动报名与入场服务」。
+
+### 查询、表单与系统绑定
+
+无 API 绑定：本页为静态呈现页，不调用任何业务操作，不新增接口。
+
+### 动作、权限与返回路径
+
+无业务动作。「工作人员登录」为站内导航；深浅色切换为本地状态。已登录访问被守卫重定向（见「应用壳」节），不产生数据读取。
+
+### 页面状态与异常
+
+静态内容无加载态；跟随系统深浅色，手动选择优先。触控/无障碍同全局规则。
+
+## 设置（/settings，呈现路由，绑定契约页 S02）
+
+路由`/settings`（S02 规范路由 `/account/password` 永久重定向至此，两者渲染同一页面组件）；角色：ADMIN, ORGANIZER, CHECKER, READER；布局：settings_page；FL：共享会话/终端流程（AA 2.4.1.1 自助面）。
+
+进入：登录守卫内；mustChangePassword 强制直达本页。
+
+页面组织：聚合且仅聚合四块，从上到下——
+
+1. **修改密码**（S02 页内表单）：原密码/新密码，提交成功后旧会话失效、跳转 `/login?passwordChanged=1`。
+2. **外观**：深色模式切换（浅色/深色/跟随系统，手动选择优先），纯前端本地状态。
+3. **账号信息**：当前会话显示名称、登录名、角色徽标（SessionMe），只读。
+4. **退出登录**：Logout；会话内仍有未核对操作结果时退出被阻止并提示先核对。
+
+侧栏「个人」组两项：设置、我的有效授权（S03）。原侧栏底部的主题切换与退出随聚合移入本页后移除。
+
+### 查询、表单与系统绑定
+
+与 S02 共用同一绑定表（PasswordChange.operationId/oldPassword/newPassword、Logout.operationId、SessionMe 全字段），见 S02 节，字段绑定不变。
+
+### 动作、权限与返回路径
+
+| 操作 | 完整请求 | 身份/角色上限 | 前置与确认 | 成功与失败 |
+|---|---|---|---|---|
+| PasswordChange | POST /api/v1/identity/account/password-change | 同 S02 | 同 S02；新密码至少12字符 | 同 S02；成功后登出重登 |
+| Logout | POST /api/v1/identity/session/logout | 同 S02 | 同 S02；有未核对结果先核对 | 同 S02；成功回 /login |
+| SessionMe | GET /api/v1/identity/session/me | 同 S02 | 安全读取 | 同 S02 |
+
+### 页面状态与异常
+
+同全局 409/未知结果规则（409 OPERATION_IN_PROGRESS 沿原 ID 等待/查询，明确拒绝才确认新动作）。触控/无障碍同全局规则。
+
+## 应用壳：登录守卫、侧栏导航与动效（v1.1 增量）
+
+本节为全部工作区页面共用的壳层规格；各页字段绑定不变。
+
+**登录守卫**：未登录访问任何非公开路由（公开面=/login、/、/terminal/activate、/e/:eventId/register、/me/party、/e/:eventId/recover、/terminal/kiosk），守卫直接 `replace` 到 `/login?redirect=<原路径含查询串>`；删除「请先登录」等中间提示页。redirect 校验见 S01 节。mustChangePassword 守卫重定向 `/settings`。角色不可达页面沿用「此页面暂不可访问」卡（真实权限状态，非流程中转）。
+
+**侧栏分组与图标**：五组 23 条目（可见性规则不变：O04/O09/C02/C03/S01/S04/P* 不入侧栏）。分组标题保持纯文本（不加图标、不加分割线），12px/--muted/600，层次靠间距（组上方 16px、首组 4px）。条目行=内联 SVG 图标 16×16 + 文字，间距 10px；图标 24 单位网格绘制、stroke-width 1.6、圆端点/圆拐角、currentColor 无填充，随文字状态着色（默认 --text-2、hover --text、active --green，品牌绿系）；不用 emoji、不用彩色图标、不引入图标库。active 沿用 green-soft 背景+green 文字+700，不加左侧指示条。图标语义（navigation-ia.md §4.1）：S02 cog、S03 shield-check、O01 calendar、O02 sliders、O03 users、O05 user-check、O06 link、O07 file-up、O08 monitor、O10 user-plus、O11 eraser、O12 chart-bar、O13 download、O14 archive、O15 send、O16 key、O17 list-checks、C01 scan、R01 chart-pie、R02 table、A01 id-card、A02 plug、A03 pulse；门户 log-in、ticket。移动端 ≤899px 横向滚动、图标+文字不换行、分组标题隐藏（不变）。图标仅用于侧栏与门户两处。
+
+**动效规范**：token `--motion-1:120ms`（hover/焦点/折叠）、`--motion-2:200ms`（页面淡入、模态与确认框）、`--ease-out:cubic-bezier(.2,0,0,1)`，仅定义于 `:root`，深色模式不设独立值。页面淡入：工作区路由切换主内容单次 opacity+translateY(4px) 入场（--motion-2），无逐元素 stagger。模态/确认框：遮罩淡入 --motion-2，面板 opacity+scale(.98→1) --motion-2，关闭 --motion-1。交互反馈过渡 --motion-1。不做逐段上浮、卡片 hover 浮起、循环动画；`prefers-reduced-motion` 下动画与过渡一并失效（scroll-behavior:auto、transition/animation-duration:1ms、iteration-count:1），任何信息不依赖动画传达；业务状态以文字+颜色+图标冗余表达。
+
 ## 更新记录
 
 | 版本 | 日期 | 类型 | 说明 |
@@ -279,3 +345,4 @@
 | v0.1 | 2026-10-21 | 初始草案 | 从采用的API生成字段/动作/权限/状态绑定；待七项集中交互确认，不代表Gate1通过 |
 | v1.0 | 2026-10-21 | 确认归档 | ADR-044选择1采用七项及默认流程；独立Gate1结果见报告，不授权业务代码 |
 | v1.0注记 | 2026-10-21 | Gate1一致性 | 409按业务code细分：处理中保留原ID；明确冲突才允许确认新动作，对齐API4.4。 |
+| v1.1 | 2026-12-09 | UX 动线重设计增量 | S01 增 redirect 回原页规则；S02 由 dialog 改页内表单并绑定呈现路由 /settings；新增公开门户（/，静态无操作）与设置聚合页规格；新增应用壳节（登录守卫、侧栏五组 23 条目内联 SVG 图标与层次、动效 token 与 reduced-motion）。S03/S04 与全部字段绑定不变；契约页/操作零新增。 |
