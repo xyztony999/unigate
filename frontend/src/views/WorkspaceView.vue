@@ -12,11 +12,17 @@ const route=useRoute(),router=useRouter(),page=computed(()=>route.meta.page as O
 const results=ref<Record<string,any>>({}),selected=ref<Obj>({}),context=ref<Obj>({}),form=ref<Obj>({}),active=ref(''),busy=ref(false),error=ref(''),notice=ref(''),modal=ref(false),unknown=ref(!!getPending()),pairingQr=ref(''),pairingLink=ref(''),queryQr=ref(''),currentPage=ref(1),selectedRows=ref<string[]>([]),viewOp=ref(''),eventStatus=ref(''),policy=ref<Obj>(),grants=ref<Obj[]>([])
 const roles=computed(()=>identity.staff?.roles.map(enumCode)||[])
 const eventId=computed(()=>String(route.params.eventId||context.value.eventId||''))
+// 条带上下文:事件作用域页用路由 eventId;列表页(O01)用列表首个活动反推,条带不再整条死链
+const listEvent=computed<Obj|null>(()=>{if(eventId.value)return null;const items=results.value.EventList?.items;if(!items?.length)return null;return items[0]})
+const ctxEventId=computed(()=>eventId.value||String(listEvent.value?.eventId||''))
+const ctxStatus=computed(()=>eventId.value?eventStatus.value:(listEvent.value?enumCode(listEvent.value.status):''))
+const ctxVersion=computed(()=>eventId.value?Number(results.value.EventDetail?.version||context.value.version)||0:Number(listEvent.value?.version)||0)
+const ctxEventTitle=computed(()=>String(results.value.EventDetail?.title||listEvent.value?.title||''))
 // 工作区流水线条（organizer 规格 v1.1 壳层节）：创建→名单→票证→检票→统计，仅负责人 O01—O17 页头显示；
 // 当前阶段由页面既有活动状态推导（不新增查询），各段点击即普通跳转，不绕过守卫与状态机。
 const PIPELINE:{key:string;label:string}[]=[{key:'create',label:'创建'},{key:'list',label:'名单'},{key:'ticket',label:'票证'},{key:'gate',label:'检票'},{key:'stats',label:'统计'}]
-const showPipeline=computed(()=>roles.value.includes('ORGANIZER')&&/^O(?:0[1-9]|1[0-7])$/.test(String(page.value.id)))
-const pipelineStage=computed(()=>{const st=eventStatus.value
+const showPipeline=computed(()=>roles.value.includes('ORGANIZER')&&/^O(?:0[1-9]|1[0-7])$/.test(String(page.value.id))&&!!ctxEventId.value)
+const pipelineStage=computed(()=>{const st=ctxStatus.value
  if(!st)return ''
  if(st==='DRAFT')return 'create'
  if(st==='READY'){const rs=results.value.EventDetail?.registrationStartsAt;const t=rs?Date.parse(rs):NaN;return !Number.isNaN(t)&&t>Date.now()?'create':'list'}
@@ -24,10 +30,18 @@ const pipelineStage=computed(()=>{const st=eventStatus.value
  if(st==='ENDED'||st==='ARCHIVED')return 'stats'
  return ''})
 const ticketLit=computed(()=>Object.values(results.value).some((v:Obj)=>!!v&&!Array.isArray(v)&&(!!v.ticketToken||!!v.access?.ticketToken||!!v.ticket?.ticketToken)))
-const pipelineItems=computed(()=>{const base='/manage/events/'+eventId.value;const party=String(route.params.partyId||selected.value.partyId||context.value.partyId||'')
- return PIPELINE.map(seg=>({key:seg.key,label:seg.label,
-  to:seg.key==='create'?'/manage/events':!eventId.value?'':seg.key==='list'?base+'/reviews':seg.key==='ticket'?(party?base+'/parties/'+party:base+'/parties'):seg.key==='gate'?base+'/gate':base+'/statistics',
-  current:pipelineStage.value===seg.key,lit:seg.key==='ticket'&&ticketLit.value}))})
+const pipelineItems=computed(()=>{const eid=ctxEventId.value;const base='/manage/events/'+eid;const party=String(route.params.partyId||selected.value.partyId||context.value.partyId||'')
+ const cur=pipelineStage.value;const curIdx=PIPELINE.findIndex(s=>s.key===cur)
+ return PIPELINE.map((seg,index)=>({key:seg.key,label:seg.label,
+  to:!eid?'':seg.key==='create'?base+'/settings':seg.key==='list'?base+'/reviews':seg.key==='ticket'?(party?base+'/parties/'+party:base+'/parties'):seg.key==='gate'?base+'/gate':base+'/statistics',
+  done:!!cur&&index<curIdx,current:cur===seg.key,lit:seg.key==='ticket'&&ticketLit.value}))})
+const canPublish=computed(()=>ctxStatus.value==='DRAFT'&&!!ctxEventId.value&&!!ctxVersion.value)
+async function publishDraft(){if(!canPublish.value||busy.value)return
+ if(!(await askConfirm('发布后报名规则冻结，进入名单接入与审核阶段。确认发布？',{title:'发布活动',confirmText:'发布活动'})))return
+ busy.value=true;try{await call('EventTransition',{eventId:ctxEventId.value,version:ctxVersion.value,action:'PUBLISH',operationId:newId()})
+  if(eventId.value===ctxEventId.value){const detail=await call('EventDetail',{eventId:ctxEventId.value});eventStatus.value=enumCode(detail.status);results.value.EventDetail=detail}
+  else{const it=(results.value.EventList?.items||[]).find((i:Obj)=>i.eventId===ctxEventId.value);if(it)it.status={code:'READY',label:'已发布'}}
+  notice.value='活动已发布，进入名单阶段。'}catch(e){error.value=errorText(e)}finally{busy.value=false}}
 const pageOps=computed(()=>page.value.operations.filter((n:string)=>!['SessionMe','Logout','SessionBootstrap','EventOptions','MyGrantList'].includes(n)||n===page.value.primary))
 const dataOps=computed(()=>pageOps.value.filter((n:string)=>!operations[n].mutation))
 const actions=computed(()=>pageOps.value.filter((n:string)=>operations[n].mutation&&operations[n].roles.some((r:string)=>roles.value.includes(r))))
@@ -114,7 +128,7 @@ async function handleResult(op:string,value:any){results.value[op]=value
  if(value?.status&&value?.capacity!==undefined)eventStatus.value=enumCode(value.status)
  if(op==='PolicyGet')policy.value=value
  if(op==='JobDetail'||op==='SourcePull')continuationBatch.value=enumCode(value?.kind)==='PULL'&&enumCode(value?.status)==='SUCCEEDED'&&value?.eventId===eventId.value&&uuidReference(value?.resultRef)?value.resultRef:''
- if(op===primary.value&&value&&!value.items&&!Array.isArray(value)&&typeof value==='object')selected.value=value
+ if(op===primary.value&&value&&!value.items&&!Array.isArray(value)&&typeof value==='object'&&page.value.id!=='O02')selected.value=value
  if(value?.availableColumns)context.value.availableColumns=value.availableColumns
  if(value?.authorizationUrl){const url=new URL(value.authorizationUrl);if(url.protocol==='https:')window.location.assign(url.href)}
  if(value?.pairingCode&&value?.device){pairingLink.value=location.origin+'/terminal/activate#'+new URLSearchParams({deviceId:value.device.deviceId,pairingCode:value.pairingCode});pairingQr.value=await QRCode.toDataURL(pairingLink.value,{width:300})}
@@ -122,7 +136,7 @@ async function handleResult(op:string,value:any){results.value[op]=value
  if(value?.ticketToken)queryQr.value=await QRCode.toDataURL(value.ticketToken,{width:300})
 }
 async function execute(op:string,payload:Obj){const recovering=unknown.value;busy.value=true;error.value='';notice.value='';try{const result=await call(op,clean(payload));await handleResult(op,result);viewOp.value=op;modal.value=false;if(!operations[op].mutation)queryPayloads.value[op]=payload
- if(operations[op].mutation){clearPending();unknown.value=false;notice.value=operations[op].status===202?'请求已受理，可在任务状态中查看进度。':'操作已完成。';if(op==='PasswordChange'){identity.staff=null;identity.staffCsrf='';await navigateAfterSuccess('/login?passwordChanged=1')};if(op==='EventCreate')await navigateAfterSuccess('/manage/events/'+result.eventId+'/settings');if(op==='BatchUpload'&&uuidReference(result.batchId))await navigateAfterSuccess('/manage/events/'+encodeURIComponent(eventId.value)+'/imports?batchId='+encodeURIComponent(result.batchId))}
+ if(operations[op].mutation){clearPending();unknown.value=false;notice.value=operations[op].status===202?'请求已受理，可在任务状态中查看进度。':'操作已完成。';if(op==='PasswordChange'){identity.staff=null;identity.staffCsrf='';await navigateAfterSuccess('/login?passwordChanged=1')};if(op==='EventCreate'){notice.value='活动草稿已创建。完善下方报名规则后，点上方「下一步：发布活动」进入名单阶段。';await navigateAfterSuccess('/manage/events/'+result.eventId+'/settings')};if(op==='BatchUpload'&&uuidReference(result.batchId))await navigateAfterSuccess('/manage/events/'+encodeURIComponent(eventId.value)+'/imports?batchId='+encodeURIComponent(result.batchId))}
  }catch(e){error.value=errorText(e);if(operations[op].mutation){if(e instanceof ApiError&&!e.uncertain&&!recovering)clearPending();else unknown.value=true}}finally{busy.value=false}}
 async function navigateAfterSuccess(path:string){successNavigation.value=true;try{await router.push(path)}finally{successNavigation.value=false}}
 async function submit(){if(busy.value||unknown.value)return;const op=active.value;const spec=operations[op];const payload=clean(form.value)
@@ -161,7 +175,8 @@ onBeforeUnmount(()=>{results.value={};selected.value={};form.value={};pairingQr.
 </script>
 <template>
  <section>
-  <nav v-if="showPipeline" class="pipeline" aria-label="活动流程阶段"><template v-for="(seg,index) in pipelineItems" :key="seg.key"><span v-if="index" class="pipeline-sep" aria-hidden="true">→</span><RouterLink v-if="seg.to" :to="seg.to" class="pipeline-seg" :class="{current:seg.current,lit:seg.lit&&!seg.current}">{{seg.label}}</RouterLink><span v-else class="pipeline-seg" :class="{current:seg.current,lit:seg.lit&&!seg.current}" aria-disabled="true">{{seg.label}}</span></template></nav>
+  <nav v-if="showPipeline&&ctxEventId" class="pipeline" aria-label="活动流程阶段"><template v-for="(seg,index) in pipelineItems" :key="seg.key"><span v-if="index" class="pipeline-sep" aria-hidden="true">→</span><RouterLink :to="seg.to" class="pipeline-seg" :class="{done:seg.done,current:seg.current,lit:seg.lit&&!seg.current}"><span v-if="seg.done" aria-hidden="true">✓ </span>{{seg.label}}</RouterLink></template><button v-if="ctxStatus==='DRAFT'" class="pipeline-next" :disabled="busy" @click="publishDraft">下一步：发布活动</button></nav>
+  <p v-if="page.id==='O02'&&ctxEventId" class="page-intro">活动「{{ ctxEventTitle }}」处于{{ ctxStatus==='DRAFT' ? '草稿' : ctxStatus }}阶段。此页配置该活动的报名规则（审核方式、报名信息、手机验证、留存与自助），完成后点上方「下一步：发布活动」进入名单阶段。</p>
   <p v-if="error" class="alert" role="alert">{{error}}</p><p v-if="notice" class="notice" role="status">{{notice}}</p>
   <div v-if="unknown" class="unknown-panel"><h2>结果待确认</h2><p>请先核对原操作，勿重新发起相同操作。</p><button v-if="pendingEvent" :disabled="busy" @click="resolveUnknown">查询原操作结果</button><p v-else>此操作需保留原填写内容，使用下方按钮重试同一次操作。若页面已刷新或会话失效，请在独立登录页使用当前有效密码登录，由管理员核对原记录；勿重复创建。</p><a v-if="!pendingEvent" class="button secondary" href="/login" target="_blank" rel="noopener noreferrer">打开独立登录页核对</a><button v-if="active&&form.operationId" class="secondary" :disabled="busy" @click="retryOriginal">重试原操作</button></div>
   <p v-if="page.id==='C02'" class="notice">查找到报名信息后，请参与者出示原入场码。无法出示时，请由活动负责人核对并补发。</p>

@@ -46,7 +46,7 @@ modules:
       api: {status: complete, note: ADR-042采用合同/ADR-043采用项目检查；v0.3完成37项机械及16项人工核对，见D3-completion.md；ADR-047 Go迁移，85操作契约字节级冻结，仅技术候选节更新v0.3.1}
       interaction: {status: complete, note: ADR-044采用七项；33页v1.0，复跑及人工核对见D4-completion.md}
       backend: {status: complete, note: ADR-048 Go全量重写完成(gin/slog/pgx单二进制,内嵌25表迁移)，142测试/41集成全过,-race净,service覆盖69.9%；Java遗留已移除}
-      frontend: {status: complete, note: Vue 33页及85操作契约对齐，42测试/类型检查/构建通过；真实浏览器8项含18管理页与CSV全流程通过；2026-12-09 UX增量：公开门户/设置聚合/侧栏图标/流水线条，54测试与构建复跑通过，契约冻结不变}
+      frontend: {status: complete, note: Vue 33页及85操作契约对齐，42测试/类型检查/构建通过；真实浏览器8项含18管理页与CSV全流程通过；2026-12-09 UX增量：公开门户/设置聚合/侧栏图标/流水线条，54测试与构建复跑通过，契约冻结不变；/fix流水线条修复（ctxEventId列表页反推上下文/stepper done-current/发布活动EventTransition PUBLISH/规则页去重），54测试构建复跑过，见fix-pipeline-strip-2026-12-09.md}
       validation: {status: complete, note: Go重写142测试/41集成+-race全过,G-01~G-08合规,契约冻结;浏览器/真机属部署验收边界}
     gates:
       gate1: {status: warn, note: 2026-12-09 UX动线重设计增量门控WARN待确认（G1-01~11实质全过，冻结契约/DDL/PageSpec零改动；check_gate1 18/19+check_pages 25/26两FAIL为工具基线预期过期，W-01~W-03见gate1-ux-2026-12-09.md）；历史11-11/11-24见gate1-unigate-2026-11-24.md}
