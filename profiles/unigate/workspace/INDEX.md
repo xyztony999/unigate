@@ -16,7 +16,7 @@ pipeline:
     path: 02-detailed/prd
     status: complete
     depends_on: [architecture]
-    note: PRD仍为ADR-041确认版；领域模型已升级v2.0（8上下文+平台内核、8聚合根，ADR-047）；2026-12-09 UX交互规则增量v1.1（第9节登录重定向/公开门户/设置页/流水线阶段映射/动效规范+AC-17—20，业务规则与领域模型零改动）
+    note: PRD仍为ADR-041确认版；领域模型已升级v2.0（8上下文+平台内核、8聚合根，ADR-047）；2026-12-09 UX交互规则增量v1.1（第9节登录重定向/公开门户/设置页/动效规范+AC-17—20），同日v1.2（§9.4流水线条改「下一步」引导卡+状态中文显示层映射与文案规范，AC-20同步，业务规则与领域模型零改动）
   - id: api
     title: API 设计 D3
     path: 02-detailed/api
@@ -28,7 +28,7 @@ pipeline:
     path: 02-detailed/interaction
     status: complete
     depends_on: [api]
-    note: ADR-044确认七项；ADR-045确认客户版式及横屏kiosk，均v1.0归档，design结束；2026-12-09 UX动线重设计增量v1.1（shared：S01守卫回跳/S02页内表单/公开门户/设置聚合/侧栏图标/动效；organizer：流水线条；其余页与page-contracts.json冻结，33页契约零变更）
+    note: ADR-044确认七项；ADR-045确认客户版式及横屏kiosk，均v1.0归档，design结束；2026-12-09 UX动线重设计增量v1.1（shared：S01守卫回跳/S02页内表单/公开门户/设置聚合/侧栏图标/动效）及使用评审v1.2（organizer：流水线条废除改「下一步」引导卡、O02页内规则编辑、二维码popover、文案规范；其余页与page-contracts.json冻结，33页契约零变更）
 reference:
   - title: 领域架构重划分提案（待评审）
     path: 05-reports/domain-redivision-proposal.md
@@ -46,7 +46,7 @@ modules:
       api: {status: complete, note: ADR-042采用合同/ADR-043采用项目检查；v0.3完成37项机械及16项人工核对，见D3-completion.md；ADR-047 Go迁移，85操作契约字节级冻结，仅技术候选节更新v0.3.1}
       interaction: {status: complete, note: ADR-044采用七项；33页v1.0，复跑及人工核对见D4-completion.md}
       backend: {status: complete, note: ADR-048 Go全量重写完成(gin/slog/pgx单二进制,内嵌25表迁移)，142测试/41集成全过,-race净,service覆盖69.9%；Java遗留已移除}
-      frontend: {status: complete, note: Vue 33页及85操作契约对齐，42测试/类型检查/构建通过；真实浏览器8项含18管理页与CSV全流程通过；2026-12-09 UX增量：公开门户/设置聚合/侧栏图标/流水线条，54测试与构建复跑通过，契约冻结不变；/fix流水线条修复（ctxEventId列表页反推上下文/stepper done-current/发布活动EventTransition PUBLISH/规则页去重），54测试构建复跑过，见fix-pipeline-strip-2026-12-09.md}
+      frontend: {status: complete, note: Vue 33页及85操作契约对齐，42测试/类型检查/构建通过；真实浏览器8项含18管理页与CSV全流程通过；2026-12-09 UX增量：公开门户/设置聚合/侧栏图标，54测试与构建复跑通过，契约冻结不变；同日UX使用评审v1.2：流水线条废除改「下一步」引导卡（状态→一句话+至多一个主操作，EventTransition不绕守卫）、O02规则页内表单（删空查询弹窗）、二维码popover、状态中文显示层映射（wire label冻结不动）、文案去模板腔，54测试/构建与三检查器（19/26/37）复跑全绿，见ux-review-2026-12-09.md}
       validation: {status: complete, note: Go重写142测试/41集成+-race全过,G-01~G-08合规,契约冻结;浏览器/真机属部署验收边界}
     gates:
       gate1: {status: warn, note: 2026-12-09 UX动线重设计增量门控WARN待确认（G1-01~11实质全过，冻结契约/DDL/PageSpec零改动；check_gate1 18/19+check_pages 25/26两FAIL为工具基线预期过期，W-01~W-03见gate1-ux-2026-12-09.md）；历史11-11/11-24见gate1-unigate-2026-11-24.md}
