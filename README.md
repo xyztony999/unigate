@@ -1,5 +1,11 @@
 # UniGate
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/xyztony999/unigate/actions/workflows/ci.yml/badge.svg)](https://github.com/xyztony999/unigate/actions/workflows/ci.yml)
+[![Deploy](https://github.com/xyztony999/unigate/actions/workflows/deploy.yml/badge.svg)](https://github.com/xyztony999/unigate/actions/workflows/deploy.yml)
+
+> 发版与部署规则见 [docs/RELEASING.md](docs/RELEASING.md)，参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ## 开源许可
 
 本项目的原创代码和文档采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。允许个人、学校及企业使用、修改、分发和商业使用，也允许闭源衍生版本；不要求公开修改或付费托管服务的源码。
