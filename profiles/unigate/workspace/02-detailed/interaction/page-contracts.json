@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "status": "confirmed",
-  "apiVersion": "0.3.0",
+  "apiVersion": "0.3.2",
   "basis": "ADR-043",
   "module": "unigate",
   "app": "UniGate Web",
@@ -37442,6 +37442,36 @@
           "label": "replayed",
           "source": "SubmissionView.replayed",
           "limits": {},
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "registrationStartsAt",
+          "type": "string",
+          "required": false,
+          "operation": "PublicEvent",
+          "direction": "response",
+          "label": "报名开始",
+          "source": "EventPublicView.registrationStartsAt",
+          "limits": {
+            "format": "date-time"
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "registrationEndsAt",
+          "type": "string",
+          "required": false,
+          "operation": "PublicEvent",
+          "direction": "response",
+          "label": "报名截止",
+          "source": "EventPublicView.registrationEndsAt",
+          "limits": {
+            "format": "date-time"
+          },
           "visibility": "authorized_readonly",
           "component": "readonly_value",
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"

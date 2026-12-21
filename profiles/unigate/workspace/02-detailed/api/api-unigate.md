@@ -2053,6 +2053,8 @@ bootstrap复用有效匿名身份；身份过期重新建立时clientContextId�
 | approvalMode | ApprovalModeValue | 是 | 见同名DTO与通用约束 |
 | phoneVerificationEnabled | boolean | 是 | 见同名DTO与通用约束 |
 | registrationAvailable | boolean | 是 | 见同名DTO与通用约束 |
+| registrationStartsAt | string | 否（省略） | format=date-time; v0.3.2 增量：未开放报名时用于区分尚未开始与已截止 |
+| registrationEndsAt | string | 否（省略） | format=date-time; v0.3.2 增量：未开放报名时用于区分尚未开始与已截止 |
 | notice | string | 是 | minLength=1; maxLength=4000 |
 | noticeVersion | string | 是 | minLength=1; maxLength=80 |
 | retentionDays | integer | 是 | format=int32; minimum=1; maximum=2147483647 |
@@ -2908,3 +2910,4 @@ JSON引用、接口/路由唯一性、请求字段/幂等键、AA/FL追溯和枚
 | v0.4 | 2026-11-11 | 领域重划分 | ADR-047：85操作AA编号重挂AA v0.5（§4.2/§5.2及openapi x-aa-submodules），§1.4/§4.1对齐8上下文+平台内核（DeviceSession更名Device）；路径、DTO、枚举、DDL零变更，OpenAPI合同版本仍为0.3.0。 |
 | v0.4.1 | 2026-11-24 | 后端 Go 重写（wire 契约不变） | ADR-048：§1.2 后端候选 Java/JDK21/Spring Boot → Go（gin/slog/pgx，单二进制 cmd/unigate + internal/，替换 backend/），保留 PostgreSQL18/Vue3/OpenAPI3.1.1；新增"项目冻结契约覆盖 go-vue3 通用包络/分页/错误码规约"声明；慢哈希实现沿用 bcrypt cost12 + SHA-256 域分离预哈希（与 Java 一致，Argon2id 仅为未采用候选）。85操作 wire 契约（路径/字段/错误码/跨字段/授权/事务/幂等语义）与重划分基线逐结构一致（仅 x-aa-submodules 域标签/描述差异），33页PageSpec与25表DDL不变，前端零改动。Go 实现+142测试/41集成（-race净，service覆盖69.9%，修复5个真实bug）+部署适配完成，Gate2重判WARN放行。 |
 | v0.4.1注记 | 2026-12-09 | 契约冻结核对 | UX 动线重设计增量（D1 navigation-ia.md v1.0、D2 PRD v1.1 §9）核对：openapi-unigate.json sha256=11bbf80bc240a617913ba02135fdb12ec6703f8e0eb623d414397f4d0621fb8c（workspace 归档副本与 backend/internal/contract 内嵌副本字节一致，git 零改动），85操作/33页/25表DDL冻结不变，合同版本仍0.3.0。新前端呈现全部由既有操作聚合、无契约变更：/settings 设置聚合=PasswordChange+Logout+SessionMe（深色模式为纯前端 ThemeToggle，无操作）；公开门户=静态页无操作；管理流水线条=EventList 既有活动状态字段及各页既有查询。§1—5 未改动。 |
+| v0.3.2 | 2026-12-21 | 报名窗口公开可见性增量 | EventPublicView 增加可选字段 registrationStartsAt/registrationEndsAt（format=date-time，不进 required，向后兼容）：P01 报名页在未开放报名时区分「将于 X 开始/已于 Y 截止」。info.version 0.3.0→0.3.2；P01 PageSpec 增两绑定；后端 PublicEvent 组装补源字段。85 操作/路径/其余 DTO 不变。 |

@@ -66,4 +66,10 @@ describe('参与者真实组件与接口边界',()=>{
  it('fragment领取信息读入即清URL；kiosk激活清工作人员会话',async()=>{
   history.replaceState(null,'','/#deviceId=terminal-id&pairingCode=private-pairing-code');identity.staff={accountId:'staff',username:'operator',displayName:'工作人员',roles:[],csrfToken:'staff-csrf',expiresAt:'2026-12-01T00:00:00Z',mustChangePassword:false};identity.staffCsrf='staff-csrf';const{wrapper,router}=await participant('/terminal/activate');expect(location.hash).toBe('');await wrapper.find('form').trigger('submit');await flushPromises();expect(requests.find(r=>r.op==='DeviceClaim')?.body).toMatchObject({deviceId:'terminal-id',pairingCode:'private-pairing-code'});expect(requests.some(r=>r.op==='Logout')).toBe(true);expect(identity.staff).toBeNull();expect(router.currentRoute.value.path).toBe('/terminal/kiosk');wrapper.unmount()
  })
+ it('报名窗口关闭时区分尚未开始与已截止，并给出具体时间',async()=>{
+  event.registrationAvailable=false;event.registrationStartsAt='2027-01-05T02:00:00Z';event.registrationEndsAt='2027-01-04T02:00:00Z'
+  let{wrapper}=await participant('/e/event/register');expect(wrapper.text()).toContain('报名将于');expect(wrapper.text()).toContain('2027/1/5');wrapper.unmount()
+  event.registrationStartsAt='2025-12-01T02:00:00Z';event.registrationEndsAt='2026-01-01T00:00:00Z'
+  ;({wrapper}=await participant('/e/event/register'));expect(wrapper.text()).toContain('报名已于');expect(wrapper.text()).toContain('2026/1/1');expect(wrapper.find('form').exists()).toBe(false);wrapper.unmount()
+ })
 })

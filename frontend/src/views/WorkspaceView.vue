@@ -24,8 +24,15 @@ const guide=computed<{text:string;actions:GuideAction[];links:GuideLink[]}|null>
  if(st==='DRAFT')return{text:'报名规则确认没问题后，发布活动开始收集报名。',
   actions:currentVersion.value?[{label:'发布活动',run:()=>transition('PUBLISH','发布后开始收集报名；收到报名前规则仍可调整。确认发布？')}]:[],
   links:page.value.id==='O02'?[]:[{label:'去配置规则',to:base+'/settings'}]}
- if(st==='READY')return{text:'报名进行中，报名表会汇总到「名单审核」，开始前审完即可。',actions:[],
-  links:[{label:'去名单审核',to:base+'/reviews'}]}
+ if(st==='READY'){const rs=results.value.EventDetail?.registrationStartsAt,re=results.value.EventDetail?.registrationEndsAt
+  const now=Date.now(),startT=rs?Date.parse(rs):NaN,endT=re?Date.parse(re):NaN
+  if(!Number.isNaN(endT)&&now>endT)return{text:`报名已于 ${display(re)} 截止。要继续收报名，到「活动列表」把报名截止改到未来即可。`,actions:[],
+   links:[{label:'去更新活动',to:'/manage/events/'+eventId.value}]}
+  if(!Number.isNaN(startT)&&now<startT)return{text:`活动已发布，报名将于 ${display(rs)} 开始。报名表会汇总到「名单审核」。`,actions:[],
+   links:[{label:'去名单审核',to:base+'/reviews'}]}
+  const until=!Number.isNaN(endT)?`，${display(re)} 截止`:''
+  return{text:`报名进行中${until}。报名表会汇总到「名单审核」，开始前审完即可。`,actions:[],
+   links:[{label:'去名单审核',to:base+'/reviews'}]}}
  if(st==='CHECKIN_OPEN')return{text:'检票进行中，现场补录也在此阶段处理。',
   actions:[{label:'暂停检票',run:()=>transition('PAUSE','暂停后检票终端将无法核销。确认暂停？')}],
   links:[{label:'检票台与终端',to:base+'/gate'}]}
@@ -124,6 +131,7 @@ function defForDisplay(){const base=structuredClone(activeSchema.value)
  return base
 }
 async function handleResult(op:string,value:any){results.value[op]=value
+ if(operations[op]?.mutation&&value&&typeof value==='object'&&!Array.isArray(value)&&!(value instanceof Blob)&&value.version!==undefined){const hit=(['eventId','accountId','grantId','partyId','connectionId'] as const).find(k=>selected.value[k]&&value[k]===selected.value[k]);if(hit)Object.assign(selected.value,plain(value))}
  if(value instanceof Blob){const href=URL.createObjectURL(value);const a=document.createElement('a');a.href=href;a.download='UniGate-报名名单.'+(enumCode(selected.value.format)==='XLSX'?'xlsx':'csv');a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);return}
  if(value?.eventId)context.value.eventId=value.eventId
  for(const key of ['batchId','previewVersion','sourceId','connectionId','resourceId','exportId','jobId','cleanupId','version'])if(value?.[key]!==undefined)context.value[key]=value[key]
@@ -147,6 +155,17 @@ async function submit(){if(busy.value||unknown.value)return;const op=active.valu
  await execute(op,payload)
 }
 function confirmText(op:string){const texts:Record<string,string>={EventTransition:form.value.action==='OPEN'?'开始检票后将冻结公众报名、普通审核和取消。确认开始？':form.value.action==='END'?'结束后不能自动重新开放检票。确认结束？':'确认更改活动状态？',BatchCommit:`确认整批提交选中的 ${selectedRows.value.length} 行？任一冲突将整批退回。`,PartyCancel:'确认取消本组报名并使入场码失效？',GateWalkIn:'确认分配现场报名名额？此操作不代表已入场。',GateIncrease:'确认增加本组名额？此操作不代表已入场。',GateCorrect:'确认更正原核销人数？将追加更正记录。',CredentialRevoke:'确认撤销入场码？此操作不释放名额。',CredentialReissue:'确认补发？旧入场码将失效。',ConnectionRevoke:'确认撤销平台连接？',GrantRevoke:'确认撤销此活动授权？'};return texts[op]||'确认提交本次操作？'}
+// update 型弹窗「选定即带出」：下拉只给 id，缺 version/字段提交会被必填校验拦下。
+// EventUpdate 实拉 EventDetail 保新鲜；其余从已加载列表行带出；保存成功后
+// handleResult 把新 version 回写 selected，防连续编辑二次冲突。
+const RECORD_PREFILL:Record<string,{idField:string;detailOp?:string}>={EventUpdate:{idField:'eventId',detailOp:'EventDetail'},AccountUpdate:{idField:'accountId'},GrantSave:{idField:'grantId'},ConnectionSave:{idField:'connectionId'}}
+async function prefillRecord(op:string,id:string){const m=RECORD_PREFILL[op];if(!m||!id||busy.value)return
+ let row:Obj|undefined
+ if(m.detailOp)try{row=await call(m.detailOp,{eventId:id})}catch{row=undefined}
+ if(!row)row=[...Object.values(results.value).flatMap((v:any)=>v?.items||[]),selected.value].find((r:Obj)=>r&&r[m.idField]===id)
+ if(!row)return
+ form.value={...payloadFor(op),...plain(row),operationId:form.value.operationId||newId(),[m.idField]:id}}
+watch(()=>{const m=RECORD_PREFILL[active.value];return m?String(form.value[m.idField]||''):''},(id,old)=>{if(id&&id!==old&&modal.value)void prefillRecord(active.value,id)})
 // O02 报名规则页内编辑（规格 v1.2）：不再走「筛选与查询」查询弹窗，规则即页面。
 async function savePolicy(){if(busy.value||unknown.value)return
  const payload=clean({...policyForm.value,operationId:newId()})

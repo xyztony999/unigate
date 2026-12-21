@@ -59,4 +59,35 @@ describe('已知成功后的工作区导航',()=>{
   const originalId=getPending()!.operationId;await wrapper.findAll('button').find(b=>b.text()==='重试原操作')!.trigger('click');await flushPromises()
   finish(new Response(JSON.stringify({code:'AUTH_REQUIRED',message:'请重新登录'}),{status:401}));await flushPromises();expect(getPending()?.operationId).toBe(originalId);expect(wrapper.text()).toContain('结果待确认');wrapper.unmount()
  })
+ it('报名截止后引导卡给出时间与改期入口',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async(url:string)=>{
+   if(url===operations.EventList.path)return ok({items:[],total:0,page:1,pageSize:20})
+   if(url.startsWith(operations.EventDetail.path))return ok({eventId:'event',title:'家长见面会',status:{code:'READY',label:'已发布'},version:2,registrationStartsAt:'2026-12-01T10:00:00+08:00',registrationEndsAt:'2026-12-10T20:00:00+08:00',timeZone:'Asia/Shanghai'})
+   throw new Error('unexpected request '+url)
+  }))
+  const{wrapper}=await workspace('O02','/manage/events/event/settings')
+  expect(wrapper.text()).toContain('报名已于');expect(wrapper.text()).toContain('2026/12/10 20:00:00')
+  expect(wrapper.findAll('a').some(a=>a.text()==='去更新活动')).toBe(true);wrapper.unmount()
+ })
+ it('更新活动选定活动即带出当前值与版本，提交不再缺版本',async()=>{
+  let saved:Record<string,unknown>|undefined
+  vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
+   if(url===operations.EventList.path)return ok({items:[{eventId:'event',title:'旧名',capacity:10,status:{code:'DRAFT',label:'草稿'},version:3,createdAt:'2026-12-01T10:00:00+08:00'}],total:1,page:1,pageSize:20})
+   if(url===operations.EventOptions.path)return ok({items:[{eventId:'event',title:'旧名'}]})
+   if(url.startsWith(operations.EventDetail.path))return ok({eventId:'event',title:'家长见面会',venue:'大礼堂',startsAt:'2027-01-02T10:00:00+08:00',endsAt:'2027-01-02T12:00:00+08:00',timeZone:'Asia/Shanghai',registrationStartsAt:'2026-12-25T10:00:00+08:00',registrationEndsAt:'2026-12-31T12:00:00+08:00',capacity:100,status:{code:'READY',label:'已发布'},version:7})
+   if(url===operations.EventUpdate.path){saved=JSON.parse(String(init?.body||'{}'));return ok({eventId:'event',title:'家长见面会',capacity:100,status:{code:'READY',label:'已发布'},version:8})}
+   throw new Error('unexpected request '+url)
+  }))
+  mutationOp='EventUpdate';const{wrapper}=await workspace('O01')
+  await wrapper.findAll('button').find(b=>b.text()==='更新活动信息')!.trigger('click');await flushPromises()
+  const dialog=wrapper.find('[role=dialog]');expect(dialog.exists()).toBe(true)
+  await dialog.find('select').setValue('event');await flushPromises()
+  expect(((fetch as any).mock.calls as [string][]).some(([u])=>u.startsWith(operations.EventDetail.path))).toBe(true)
+  const inputs=()=>wrapper.find('[role=dialog]').findAll('input')
+  expect(inputs().some(i=>(i.element as HTMLInputElement).value==='家长见面会')).toBe(true)
+  expect(wrapper.find('[role=dialog]').text()).not.toContain('旧名')
+  await wrapper.find('[role=dialog] form').trigger('submit');await flushPromises()
+  expect(saved).toBeDefined();expect(saved!.version).toBe(7);expect(saved!.eventId).toBe('event');expect(saved!.title).toBe('家长见面会')
+  expect(wrapper.text()).not.toContain('请先选择对应记录并刷新后操作');wrapper.unmount()
+ })
 })

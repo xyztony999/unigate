@@ -11,10 +11,8 @@ export function safeRedirect(v:unknown):string|null {
   if(value==='/login'||value.startsWith('/login?')||value.startsWith('/login#'))return null
   return value||null
 }
-// navigation-ia.md §2.2：mustChangePassword→设置页；ADMIN→/admin/accounts；ORGANIZER→/manage/events；CHECKER/READER→/account/access。
+// navigation-ia.md §2.2（v1.2）：mustChangePassword→设置页；其余统一落 /home 员工主页（按角色聚合入口）。
 export function defaultLanding(roles:string[],mustChangePassword=false):string {
   if(mustChangePassword)return '/settings'
-  if(roles.includes('ORGANIZER'))return '/manage/events'
-  if(roles.includes('ADMIN'))return '/admin/accounts'
-  return '/account/access'
+  return '/home'
 }

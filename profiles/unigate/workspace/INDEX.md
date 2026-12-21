@@ -43,14 +43,14 @@ modules:
     domain: core
     stages:
       requirement: {status: complete, note: ADR-041 已确认 FL/PRD/领域模型，D1/D2 检查通过；ADR-047 Go迁移设计增量，业务/领域模型冻结不变}
-      api: {status: complete, note: ADR-042采用合同/ADR-043采用项目检查；v0.3完成37项机械及16项人工核对，见D3-completion.md；ADR-047 Go迁移，85操作契约字节级冻结，仅技术候选节更新v0.3.1}
+      api: {status: complete, note: ADR-042采用合同/ADR-043采用项目检查；v0.3完成37项机械及16项人工核对，见D3-completion.md；ADR-047 Go迁移，85操作契约冻结（v0.3.0 基线 sha256=11bbf80b…）；2026-12-21 受控契约增量 v0.3.2：EventPublicView 增可选 registrationStartsAt/EndsAt（报名窗口公开可见性），info.version 0.3.2，85操作/路径不变，新基线指纹见 D4-project-check.json}
       interaction: {status: complete, note: ADR-044采用七项；33页v1.0，复跑及人工核对见D4-completion.md}
       backend: {status: complete, note: ADR-048 Go全量重写完成(gin/slog/pgx单二进制,内嵌25表迁移)，142测试/41集成全过,-race净,service覆盖69.9%；Java遗留已移除}
-      frontend: {status: complete, note: Vue 33页及85操作契约对齐，42测试/类型检查/构建通过；真实浏览器8项含18管理页与CSV全流程通过；2026-12-09 UX增量：公开门户/设置聚合/侧栏图标+使用评审v1.2（流水线条→「下一步」引导卡、O02页内规则表单、二维码popover、状态中文显示层映射）；12-10 评审二（详情通用弹窗、A01授权内联选活动、FieldRules矩阵化）；12-21 Material Design 3 视觉重设计（Material蓝#1976D2替代品牌绿、pill形态、三级海拔、状态层，shared规格v1.3），54测试/构建与检查器复跑全绿，见material-redesign-2026-12-21.md}
+      frontend: {status: complete, note: Vue 33页及85操作契约对齐，42测试/类型检查/构建通过；真实浏览器8项含18管理页与CSV全流程通过；2026-12-09 UX增量：公开门户/设置聚合/侧栏图标+使用评审v1.2（流水线条→「下一步」引导卡、O02页内规则表单、二维码popover、状态中文显示层映射）；12-10 评审二（详情通用弹窗、A01授权内联选活动、FieldRules矩阵化）；12-21 Material Design 3 视觉重设计（Material蓝#1976D2替代品牌绿，shared规格v1.3）+ /fix update型弹窗「选定即带出当前值」（EventUpdate实拉EventDetail，AccountUpdate/GrantSave/ConnectionSave从列表行带出，保存回写selected防二次撞锁，新增回归测试55项全绿），见fix-record-prefill-2026-12-21.md；同日 /fix 报名窗口可见性（契约v0.3.2公开视图带报名窗时间：P01关闭提示三态化、引导卡READY窗口化+已截止给「去更新活动」入口；test1生产数据后移即刻开放），57测试/构建与检查器（26/19/37）全绿，见fix-window-visibility-2026-12-21.md；同日 Material 全量化+员工主页（select 全量 M3 化自定义箭头、登录默认落地统一 /home 角色聚合主页含活动速览与报名窗 chip、侧栏24条目+主页，shared规格v1.5/nav-ia v1.2/PRD v1.4），61测试与检查器全绿，见material-full-2026-12-21.md}
       validation: {status: complete, note: Go重写142测试/41集成+-race全过,G-01~G-08合规,契约冻结;浏览器/真机属部署验收边界}
     gates:
       gate1: {status: warn, note: 2026-12-09 UX动线重设计增量门控WARN待确认（G1-01~11实质全过，冻结契约/DDL/PageSpec零改动；check_gate1 18/19+check_pages 25/26两FAIL为工具基线预期过期，W-01~W-03见gate1-ux-2026-12-09.md）；历史11-11/11-24见gate1-unigate-2026-11-24.md}
-      gate2: {status: pass, note: 2026-12-09 UX动线增量前端实现Gate2 PASS（冻结契约sha256=11bbf8…与git diff复核、33页路由对齐、/settings与公开门户仅聚合既有操作、ER-04抽检0违规、54测试/构建复跑全过，见gate2-ux-2026-12-09.md）；历史11-24 ADR-048 Go重写Gate2重判WARN放行(0 CRITICAL,覆盖补齐69.9%,5bug修复)见gate2-unigate-2026-11-24.md；部署/真机验收边界单列}
+      gate2: {status: pass, note: 2026-12-21 Gate2 PASS（增量：契约v0.3.2报名窗可见性/update弹窗选定即带出/Material控件全量化/员工主页/home；三方契约对齐b7da98bb…、后端全量+-race净、前端61测试、三检查器26/19/37，W-1引擎归档W-2覆盖率沿用基线，见gate2-unigate-2026-12-21.md）；2026-12-09 UX动线增量前端实现Gate2 PASS（冻结契约sha256=11bbf8…与git diff复核、33页路由对齐、/settings与公开门户仅聚合既有操作、ER-04抽检0违规、54测试/构建复跑全过，见gate2-ux-2026-12-09.md）；历史11-24 ADR-048 Go重写Gate2重判WARN放行(0 CRITICAL,覆盖补齐69.9%,5bug修复)见gate2-unigate-2026-11-24.md；部署/真机验收边界单列}
 # ADR-046 pipeline本地代码交付完成；Gate2不表示公网部署或真实外部账号/设备已验收。
 # ADR-048 Go迁移（2026-11-24）：建立在ADR-047重划分基线，wire契约/PageSpec/DDL冻结，前端零改动；Go全量重写+部署适配完成，Java遗留移除，Gate2重判WARN放行。
 ---

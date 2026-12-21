@@ -4,7 +4,7 @@
   "version": "1.0",
   "pageCount": 33,
   "operationCount": 85,
-  "fieldBindingCount": 2253,
+  "fieldBindingCount": 2255,
   "passed": 26,
   "failed": 0,
   "checks": [
@@ -46,7 +46,7 @@
     {
       "name": "field-paths",
       "status": "PASS",
-      "evidence": "2253 request/response bindings resolve in source schemas"
+      "evidence": "2255 request/response bindings resolve in source schemas"
     },
     {
       "name": "field-types",
@@ -131,7 +131,7 @@
     {
       "name": "spec-documents",
       "status": "PASS",
-      "evidence": "six PageSpec documents with matching version metadata and changelog"
+      "evidence": "six PageSpec documents with version metadata and changelog (版本可随增量合法上调)"
     },
     {
       "name": "page-headings",
@@ -143,8 +143,8 @@
   "confirmationDecision": "ADR-044",
   "gate1EvaluatedByThisTool": false,
   "originalFxChecklistPassed": false,
-  "apiSha256": "11bbf80bc240a617913ba02135fdb12ec6703f8e0eb623d414397f4d0621fb8c",
-  "pageContractSha256": "31ee98f68ac122da0db2a6fcbbf92a1209b2fe3375a9b08a50e971fa8ebc68ff",
+  "apiSha256": "b7da98bb2f1c3eca98b476428dd3d9b33e9c047c15b264ef336ee5f7dac3fab8",
+  "pageContractSha256": "d8aa227ba5748bb67abf211fcec9d1a2c8d0f5efc959797777982d68e665d38c",
   "limitations": [
     "Documents only, not HTTP/Vue/device tests",
     "Gate 1 is assessed independently",

@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "UniGate Online API design draft",
-    "version": "0.3.0",
+    "version": "0.3.2",
     "description": "ADR-042采用接口合同，ADR-043采用项目设计检查。v0.3补齐导入列元数据和清理范围结果，供字段级PageSpec引用；不是已运行服务。"
   },
   "servers": [
@@ -16154,6 +16154,16 @@
           },
           "registrationAvailable": {
             "type": "boolean"
+          },
+          "registrationStartsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "报名开始时间；未开放报名时用于区分尚未开始与已截止。"
+          },
+          "registrationEndsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "报名截止时间；未开放报名时用于区分尚未开始与已截止。"
           },
           "notice": {
             "type": "string",
