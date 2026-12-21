@@ -31,3 +31,10 @@
 ## 边界（部署验收）
 - 浏览器/真机视觉核对（P01 浮动标签、品牌区预览）；logo/favicon 为 URL 引用，上传托管属后续增量；-race 未在本轮重跑（上轮净，delta 无并发语义变化）。
 - 线上部署后 BrandingGet 才可用；部署前前端回退默认不受影响。
+
+## 补充（用户评审后 v0.4.1）：品牌图片上传
+用户裁定 logo/favicon 应为上传图片而非 URL 输入。契约 v0.4.1（+2 操作 87→89，基线 sha256=0aa7854e…）：
+- BrandingUpload（ADMIN，multipart PNG/JPEG/WebP/ICO ≤2MB，服务端魔数校验，SVG 不支持防同源脚本）→ 返回匿名地址；BrandingAsset（ANON，按 36 字符文件名下发图片二进制，路径白名单防目录穿越）。
+- 后端 handleBrand 扩展 + 集成测试全链（上传→匿名取图→保存回填→409→清除）通过；完整集成套件（真实 PG）复跑全过。
+- 前端 A04 改自绘上传控件（选择即传/预览/清除，DynamicFields 定义剔除两字段改 brandingDef）；+上传交互回归（62 测试全过）。
+- Gate 1/Gate 2 维持 PASS；三检查器 26/19/37 全绿（89 操作/2271 绑定）。

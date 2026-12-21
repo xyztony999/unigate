@@ -284,7 +284,7 @@ func (svc *Service) dispatchOp(ctx context.Context, sc *store.Scope, op string, 
 	case "DeviceRegister", "DeviceClaim", "DeviceDetail", "DeviceList", "DeviceRevoke",
 		"TicketResolve", "GateCommit", "GateOperation", "GateLookup", "GateRecords", "GateCorrect":
 		return svc.handleGate(ctx, sc, op, r, c, entry)
-	case "BrandingGet", "BrandingSave":
+	case "BrandingGet", "BrandingSave", "BrandingUpload", "BrandingAsset":
 		return svc.handleBrand(ctx, sc, op, r, c, entry)
 	case "Statistics", "AuditList", "OperationResult", "MyOperation", "RegistrationResult":
 		return svc.reports(ctx, sc, op, r, c)

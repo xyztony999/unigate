@@ -3,18 +3,18 @@
   "contractDecision": "ADR-042",
   "projectBasisDecision": "ADR-043",
   "projectBasisAdopted": true,
-  "apiVersion": "0.4.0",
-  "operationCount": 87,
+  "apiVersion": "0.4.1",
+  "operationCount": 89,
   "checks": [
     {
       "name": "schema-references",
       "status": "PASS",
-      "evidence": "1234 local references resolve"
+      "evidence": "1237 local references resolve"
     },
     {
       "name": "operation-uniqueness",
       "status": "PASS",
-      "evidence": "87 unique operations and paths"
+      "evidence": "89 unique operations and paths"
     },
     {
       "name": "routes",
@@ -29,7 +29,7 @@
     {
       "name": "closed-objects",
       "status": "PASS",
-      "evidence": "275 closed object schemas"
+      "evidence": "279 closed object schemas"
     },
     {
       "name": "semantic-write-ids",

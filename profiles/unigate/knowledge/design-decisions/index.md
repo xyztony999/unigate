@@ -449,3 +449,4 @@ ADR-048执行结果（2026-11-24）：后端 Go 全量重写交付——backend/
 ## ADR-049：品牌与呈现可定制（受控契约增量 v0.4.0）
 
 2026-12-21 采纳（用户拍板"设置页可改+契约增量"，D0 三选一）。平台新增品牌设置能力：站点名称/logo/favicon/门户宣传语，公开 BrandingGet（ANON，/api/v1/public/branding/detail）+ 管理员 BrandingSave（STAFF ADMIN，/api/v1/identity/branding/save，乐观锁），存 ug_branding 单例表（迁移 0002），契约 85→87 操作、info.version 0.4.0、AA 2.4.3.4（叶 23→24）、FL-A-004（43→44）、新页 A04 /admin/branding（33→34 页）。域名绑定走部署配置多域名白名单（UNIGATE_ALLOWED_ORIGIN env），不进 UI。未配置回退默认 UniGate。域名绑定如未来需 UI 化另行增量。
+ADR-049 补充（2026-12-21）：logo/favicon 配置形态用户裁定为**上传图片**而非 URL 输入——契约 v0.4.1 新增 BrandingUpload（ADMIN multipart，魔数校验 PNG/JPEG/WebP/ICO ≤2MB）与 BrandingAsset（ANON 匿名图片二进制），87→89 操作；上传文件存受管存储 branding/ 目录，文件名 32 位十六进制，SVG 因同源脚本风险不支持。

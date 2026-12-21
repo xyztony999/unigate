@@ -1895,6 +1895,34 @@ HTTP200 GrantEventOptionsResponse，data=GrantEventOptionsView。每次最多100
 
 异常：请求/字段错误400或422；身份/范围401/403；版本冲突409；内部或依赖未知500/503。
 
+#### 4.2.88 BrandingUpload — 品牌图片上传
+
+`POST /api/v1/identity/branding/upload`；角色：ADMIN；认证：STAFF；multipart；AA：2.4.3.4。v0.4.1 新增。
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| operationId | string | 是 | format=uuid |
+| kind | string | 是 | enum=logo/favicon |
+| file | string(binary) | 是 | PNG/JPEG/WebP/ICO，≤2MB，服务端魔数校验 |
+
+成功：HTTP 200，BrandingUploadResponse，data=BrandingAssetView（url 为匿名可访问地址）。
+
+约束/结果：仅系统管理员；文件写入受管存储 branding/ 目录（32 位十六进制名），不覆盖既有文件；SVG 不支持（同源脚本风险）。
+
+异常：401/403 身份；422 FILE_VALIDATION_FAILED 类型/魔数不合规或文件缺失；413 超限；500/503 内部未知。
+
+#### 4.2.89 BrandingAsset — 品牌图片匿名获取
+
+`GET /api/v1/public/branding/asset`；角色：ANONYMOUS；认证：ANON；AA：2.4.3.4。v0.4.1 新增。
+
+请求位置：URL query（file=文件名，36 字符 = 32 位十六进制 + 扩展名）。
+
+成功：HTTP 200，图片二进制（按扩展名给 Content-Type，Cache-Control 公开缓存）。
+
+约束/结果：文件名仅接受 32 位十六进制+受支持扩展名，越界即 404；不返回目录外任何内容。
+
+异常：400/422 参数不合法；404 文件不存在；500/503 内部未知。
+
 ### 4.3 共享 DTO 字段字典
 
 所有对象默认 additionalProperties=false；省略不代表允许null。枚举Value固定code+label，Code候选值见枚举池。分页DTO均items/total/page/pageSize。下表也包含请求内嵌对象，防止只写根字段却缺少内部字段。
@@ -2955,3 +2983,4 @@ JSON引用、接口/路由唯一性、请求字段/幂等键、AA/FL追溯和枚
 | v0.4.1注记 | 2026-12-09 | 契约冻结核对 | UX 动线重设计增量（D1 navigation-ia.md v1.0、D2 PRD v1.1 §9）核对：openapi-unigate.json sha256=11bbf80bc240a617913ba02135fdb12ec6703f8e0eb623d414397f4d0621fb8c（workspace 归档副本与 backend/internal/contract 内嵌副本字节一致，git 零改动），85操作/33页/25表DDL冻结不变，合同版本仍0.3.0。新前端呈现全部由既有操作聚合、无契约变更：/settings 设置聚合=PasswordChange+Logout+SessionMe（深色模式为纯前端 ThemeToggle，无操作）；公开门户=静态页无操作；管理流水线条=EventList 既有活动状态字段及各页既有查询。§1—5 未改动。 |
 | v0.3.2 | 2026-12-21 | 报名窗口公开可见性增量 | EventPublicView 增加可选字段 registrationStartsAt/registrationEndsAt（format=date-time，不进 required，向后兼容）：P01 报名页在未开放报名时区分「将于 X 开始/已于 Y 截止」。info.version 0.3.0→0.3.2；P01 PageSpec 增两绑定；后端 PublicEvent 组装补源字段。85 操作/路径/其余 DTO 不变。 |
 | v0.4.0 | 2026-12-21 | 品牌可定制增量 | ADR-049：新增 BrandingGet（公开 ANON）/BrandingSave（ADMIN STAFF）操作（85→87）及 BrandingView/BrandingSaveRequest/BrandingGetRequest schema、AA 2.4.3.4；info.version 0.3.2→0.4.0；新增 ug_branding 单例表（迁移 0002）。既有 85 操作 wire 零变更。 |
+| v0.4.1 | 2026-12-21 | 品牌图片上传增量 | ADR-049 补充：新增 BrandingUpload（ADMIN multipart，PNG/JPEG/WebP/ICO ≤2MB 魔数校验）/BrandingAsset（ANON 匿名图片二进制）操作（87→89），BrandingUploadRequest/BrandingAssetView/包络 schema，BrandingAssetRequest；info.version 0.4.1。品牌设置页 logo/favicon 由 URL 输入改为上传。既有 wire 零变更。 |

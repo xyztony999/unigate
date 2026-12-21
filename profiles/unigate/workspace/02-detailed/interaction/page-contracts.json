@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "status": "confirmed",
-  "apiVersion": "0.4.0",
+  "apiVersion": "0.4.1",
   "basis": "ADR-043",
   "module": "unigate",
   "app": "UniGate Web",
@@ -40782,7 +40782,9 @@
       "layout": "settings_form",
       "operations": [
         "BrandingGet",
-        "BrandingSave"
+        "BrandingSave",
+        "BrandingUpload",
+        "BrandingAsset"
       ],
       "primary": "BrandingGet",
       "fl": [
@@ -40885,6 +40887,68 @@
           "visibility": "input",
           "component": "text_input",
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "operationId",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingUpload",
+          "direction": "request",
+          "label": "operationId",
+          "source": "BrandingUploadRequest.operationId",
+          "limits": {
+            "format": "uuid"
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "kind",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingUpload",
+          "direction": "request",
+          "label": "图片用途",
+          "source": "BrandingUploadRequest.kind",
+          "limits": {
+            "minLength": 4,
+            "maxLength": 7
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "file",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingUpload",
+          "direction": "request",
+          "label": "品牌图片",
+          "source": "BrandingUploadRequest.file",
+          "limits": {
+            "format": "binary"
+          },
+          "visibility": "input",
+          "component": "file_upload",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "file",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingAsset",
+          "direction": "request",
+          "label": "图片文件名",
+          "source": "BrandingAssetRequest.file",
+          "limits": {
+            "minLength": 36,
+            "maxLength": 36
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         }
       ],
       "responseFields": [
@@ -40968,6 +41032,22 @@
           "visibility": "system",
           "component": "system_binding",
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "url",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingUpload",
+          "direction": "response",
+          "label": "图片地址",
+          "source": "BrandingAssetView.url",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         }
       ],
       "actions": [
@@ -40996,6 +41076,32 @@
             "登录且系统管理员"
           ],
           "mutation": true
+        },
+        {
+          "operation": "BrandingUpload",
+          "path": "/api/v1/identity/branding/upload",
+          "method": "POST",
+          "mutation": true,
+          "auth": "STAFF",
+          "roles": [
+            "ADMIN"
+          ],
+          "failure": "401/403停止权限动作；422 FILE_VALIDATION_FAILED 仅收 PNG/JPEG/WebP/ICO 且 ≤2MB（魔数校验），OPERATION_IN_PROGRESS沿原ID先查再传不盲目重发；413 超限",
+          "visibleWhen": [
+            "登录且系统管理员"
+          ]
+        },
+        {
+          "operation": "BrandingAsset",
+          "path": "/api/v1/public/branding/asset",
+          "method": "GET",
+          "mutation": false,
+          "auth": "ANON",
+          "roles": [
+            "ANONYMOUS"
+          ],
+          "failure": "404 文件名不合法或不存在；图片为公开匿名资源",
+          "visibleWhen": []
         }
       ],
       "columns": [],

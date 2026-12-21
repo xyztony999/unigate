@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "UniGate Online API design draft",
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "ADR-042采用接口合同，ADR-043采用项目设计检查。v0.3补齐导入列元数据和清理范围结果，供字段级PageSpec引用；不是已运行服务。"
   },
   "servers": [
@@ -3279,6 +3279,104 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/identity/branding/upload": {
+      "post": {
+        "operationId": "BrandingUpload",
+        "summary": "品牌图片上传",
+        "description": "仅系统管理员；multipart PNG/JPEG/WebP/ICO，≤2MB，魔数校验；返回匿名可访问地址。v0.4.1 新增（ADR-049）。",
+        "tags": [
+          "identity"
+        ],
+        "security": [
+          {}
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "x-aa-submodules": [
+          "2.4.3.4"
+        ],
+        "x-idempotency": "每次上传产生新文件；未引用文件由后续清理处置",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandingUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingUploadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/branding/asset": {
+      "get": {
+        "operationId": "BrandingAsset",
+        "summary": "品牌图片匿名获取",
+        "description": "按文件名返回已上传图片二进制（PNG/JPEG/WebP/ICO），匿名可访问。v0.4.1 新增（ADR-049）。",
+        "tags": [
+          "public"
+        ],
+        "security": [
+          {}
+        ],
+        "x-roles": [
+          "ANONYMOUS"
+        ],
+        "x-aa-submodules": [
+          "2.4.3.4"
+        ],
+        "x-idempotency": "safe query",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 37,
+              "maxLength": 37
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "图片二进制",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/public/branding/detail": {
@@ -16284,6 +16382,95 @@
         "additionalProperties": false,
         "description": ""
       },
+      "BrandingUploadRequest": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 7,
+            "enum": [
+              "logo",
+              "favicon"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "operationId",
+          "kind",
+          "file"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingUploadResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "OK"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300
+          },
+          "data": {
+            "$ref": "#/components/schemas/BrandingAssetView"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "不透明字符串标识，不是访问能力。"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingAssetView": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingAssetRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
       "BrandingGetRequest": {
         "type": "object",
         "properties": {},
@@ -26121,6 +26308,46 @@
       "upload": false,
       "summary": "品牌呈现保存",
       "notes": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。"
+    },
+    {
+      "name": "BrandingUpload",
+      "path": "/api/v1/identity/branding/upload",
+      "roles": [
+        "ADMIN"
+      ],
+      "auth": "STAFF",
+      "aa": [
+        "2.4.3.4"
+      ],
+      "request": "BrandingUploadRequest",
+      "response": "BrandingUploadResponse",
+      "data": "BrandingAssetView",
+      "method": "post",
+      "mutation": true,
+      "status": 200,
+      "upload": true,
+      "summary": "品牌图片上传",
+      "notes": "仅系统管理员；multipart 上传 PNG/JPEG/WebP/ICO，≤2MB，魔数校验；返回匿名可访问的公开地址。v0.4.1 新增（ADR-049）。"
+    },
+    {
+      "name": "BrandingAsset",
+      "path": "/api/v1/public/branding/asset",
+      "roles": [
+        "ANONYMOUS"
+      ],
+      "auth": "ANON",
+      "aa": [
+        "2.4.3.4"
+      ],
+      "request": "BrandingAssetRequest",
+      "response": "BrandingUploadResponse",
+      "data": "Empty",
+      "method": "get",
+      "mutation": false,
+      "status": 200,
+      "upload": false,
+      "summary": "品牌图片匿名获取",
+      "notes": "按文件名（32 位十六进制+扩展名）返回已上传图片二进制；仅限上传目录内文件。v0.4.1 新增（ADR-049）。"
     }
   ],
   "x-enum-pool": {

@@ -69,6 +69,10 @@ export type GrantView = { "grantId": string; "accountId": string; "eventId": str
 export type EventView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number; "allocatedCount": number; "status": EventStatusValue; "version": number }
 export type EventPolicy = { "fields": FieldRules; "approvalMode": ApprovalModeValue; "phoneVerificationEnabled": boolean; "selfEditEnabled": boolean; "selfCancelEnabled": boolean; "selfServiceEndsAt"?: string; "retentionDays": number; "version": number }
 export type EventPublicView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "fields": FieldRules; "approvalMode": ApprovalModeValue; "phoneVerificationEnabled": boolean; "registrationAvailable": boolean; "registrationStartsAt"?: string; "registrationEndsAt"?: string; "notice": string; "noticeVersion": string; "retentionDays": number }
+export type BrandingUploadRequest = { "operationId": string; "kind": "logo" | "favicon"; "file": string }
+export type BrandingUploadResponse = { "code": string; "message": string; "data": BrandingAssetView; "requestId": string }
+export type BrandingAssetView = { "url": string }
+export type BrandingAssetRequest = { "file": string }
 export type BrandingGetRequest = {  }
 export type BrandingSaveRequest = { "operationId": string; "version": number; "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string }
 export type BrandingView = { "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string; "version": number }
@@ -391,4 +395,6 @@ export interface OperationMap {
   RegistrationResult: { request: RegistrationResultRequest; data: SubmissionView }
   BrandingGet: { request: BrandingGetRequest; data: BrandingView }
   BrandingSave: { request: BrandingSaveRequest; data: BrandingView }
+  BrandingUpload: { request: BrandingUploadRequest; data: BrandingAssetView }
+  BrandingAsset: { request: BrandingAssetRequest; data: Empty }
 }

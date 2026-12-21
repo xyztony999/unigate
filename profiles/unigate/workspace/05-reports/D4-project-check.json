@@ -3,8 +3,8 @@
   "basis": "ADR-043",
   "version": "1.0",
   "pageCount": 34,
-  "operationCount": 87,
-  "fieldBindingCount": 2266,
+  "operationCount": 89,
+  "fieldBindingCount": 2271,
   "passed": 26,
   "failed": 0,
   "checks": [
@@ -26,7 +26,7 @@
     {
       "name": "operation-coverage",
       "status": "PASS",
-      "evidence": "all 87 API operations mapped; OAuth callback protocol-only"
+      "evidence": "all 89 API operations mapped; OAuth callback protocol-only"
     },
     {
       "name": "action-contracts",
@@ -46,7 +46,7 @@
     {
       "name": "field-paths",
       "status": "PASS",
-      "evidence": "2266 request/response bindings resolve in source schemas"
+      "evidence": "2271 request/response bindings resolve in source schemas"
     },
     {
       "name": "field-types",
@@ -143,8 +143,8 @@
   "confirmationDecision": "ADR-044",
   "gate1EvaluatedByThisTool": false,
   "originalFxChecklistPassed": false,
-  "apiSha256": "2ce824a12f3bf7b146210b1a097d2d8902a662e01f5dca6dc468dd79c011181b",
-  "pageContractSha256": "08bff7c5ee94a5cd4bf7c4adc74f1cc3bfb4ecf915437e9487d37990e9adadae",
+  "apiSha256": "98f696eadd51c928b472eac7e99e3ab482d4019dfc93c428de52321741c4bd02",
+  "pageContractSha256": "3130d60314b9460c8934a590d73f51066bd948f8866fe1ecec0c8cf2916a30bb",
   "limitations": [
     "Documents only, not HTTP/Vue/device tests",
     "Gate 1 is assessed independently",

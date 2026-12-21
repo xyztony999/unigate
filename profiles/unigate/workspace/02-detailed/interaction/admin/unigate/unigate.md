@@ -385,7 +385,7 @@
 
 进入：同源HTTPS；系统管理员会话；深链重新鉴权，不凭客户端路由授权限。
 
-页面组织：页内表单（规格 v1.2 起 settings_form 页不做查询弹窗）——站点名称（必填）、logo 地址、favicon 地址、门户宣传语；保存后公开端与管理端立即生效；表单上方实时预览品牌区（logo/名称）。未配置项省略并回退默认「UniGate」。
+页面组织（v1.3）：页内表单（settings_form 页不做查询弹窗）——站点名称（必填）、logo/favicon 为图片上传控件（选择即上传回填匿名地址，带预览与清除）、门户宣传语；保存后公开端与管理端立即生效；表单上方实时预览品牌区。未配置项省略并回退默认「UniGate」。
 
 ### 查询、表单与系统绑定
 
@@ -398,8 +398,9 @@
 | BrandingGet.version | 资料版本 | integer | system_binding | 是 | system；乐观锁 | {"format":"int32","minimum":0} |
 | BrandingSave.operationId | operationId | string | system_binding | 是 | system；幂等编号 | {"format":"uuid"} |
 | BrandingSave.name | 站点名称 | string | text_input | 是 | input；保存后立即生效 | {"minLength":1,"maxLength":80} |
-| BrandingSave.logoUrl | logo 地址 | string | text_input | 可省略 | input；传空清除 | {"maxLength":500} |
+| BrandingUpload.file | 品牌图片 | string(binary) | file_upload | 是 | input；v1.3 起为上传控件：PNG/JPEG/WebP/ICO ≤2MB，上传返回匿名地址回填对应字段；传空清除 | {"format":"binary"} |
 | BrandingSave.faviconUrl | favicon 地址 | string | text_input | 可省略 | input；传空清除 | {"maxLength":500} |
+| BrandingAsset.file | 图片文件名 | string | system_binding | 是 | system；匿名图片地址由上传返回 | {"minLength":36,"maxLength":36} |
 | BrandingSave.tagline | 门户宣传语 | string | text_input | 可省略 | input；门户首屏呈现 | {"maxLength":200} |
 | BrandingSave.version | 资料版本 | integer | system_binding | 是 | system；乐观锁，409 需刷新 | {"format":"int32","minimum":0} |
 
@@ -412,3 +413,4 @@
 | v1.0注记 | 2026-10-21 | Gate1一致性 | 409按业务code细分：处理中保留原ID；明确冲突才允许确认新动作，对齐API4.4。 |
 | v1.1 | 2026-12-10 | UX 使用评审增量 | A01「详情」改记录详情弹窗（记录全字段+针对该记录的可用动作），删除底部「当前选择」堆叠卡；活动授权列表以内联「选活动→查询授权」替代空查询弹窗（GrantList.eventId 必填语义不变）；管理页不显示活动报名二维码。字段绑定与动作表零变更，无新增操作。 |
 | v1.2 | 2026-12-21 | 品牌设置页新增 | ADR-049 契约增量 v0.4.0：新增 A04 品牌设置页（BrandingGet/BrandingSave，页内表单+品牌区预览）；33→34 页。字段绑定仅新增，零变更。 |
+| v1.3 | 2026-12-21 | 图片上传控件 | ADR-049 补充（契约 v0.4.1，+BrandingUpload/BrandingAsset）：logo/favicon 由 URL 输入改图片上传（选择即传、预览、可清除）；字段绑定按新增操作扩展。 |
