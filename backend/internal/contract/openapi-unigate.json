@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "UniGate Online API design draft",
-    "version": "0.3.2",
+    "version": "0.4.0",
     "description": "ADR-042采用接口合同，ADR-043采用项目设计检查。v0.3补齐导入列元数据和清理范围结果，供字段级PageSpec引用；不是已运行服务。"
   },
   "servers": [
@@ -3279,6 +3279,91 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/public/branding/detail": {
+      "get": {
+        "operationId": "BrandingGet",
+        "summary": "公开品牌呈现读取",
+        "description": "免登录（匿名会话）读取站点名称/logo/favicon/门户宣传语；未配置项省略。v0.4.0 新增（ADR-049）。",
+        "tags": [
+          "public"
+        ],
+        "security": [
+          {}
+        ],
+        "x-roles": [
+          "ANONYMOUS"
+        ],
+        "x-aa-submodules": [
+          "2.4.3.4"
+        ],
+        "x-idempotency": "safe query",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingGetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/branding/save": {
+      "post": {
+        "operationId": "BrandingSave",
+        "summary": "品牌呈现保存",
+        "description": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。",
+        "tags": [
+          "identity"
+        ],
+        "security": [
+          {}
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "x-aa-submodules": [
+          "2.4.3.4"
+        ],
+        "x-idempotency": "operationId 幂等；BRAND_VERSION_CONFLICT 需刷新重试",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandingSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingSaveResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/public/event/detail": {
@@ -16199,6 +16284,151 @@
         "additionalProperties": false,
         "description": ""
       },
+      "BrandingGetRequest": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingSaveRequest": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "logoUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "faviconUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "tagline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "operationId",
+          "version",
+          "name"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingView": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "logoUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "faviconUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "tagline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingGetResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "OK"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300
+          },
+          "data": {
+            "$ref": "#/components/schemas/BrandingGetResponse"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "不透明字符串标识，不是访问能力。"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "BrandingSaveResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "OK"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300
+          },
+          "data": {
+            "$ref": "#/components/schemas/BrandingSaveResponse"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "不透明字符串标识，不是访问能力。"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
       "PartyView": {
         "type": "object",
         "properties": {
@@ -25851,6 +26081,46 @@
       "upload": false,
       "summary": "原匿名客户端恢复报名结果",
       "notes": "原ANON cookie、CSRF及X-Client-Context-ID同时匹配，按eventId/SubmitRegistration/operationId定位原主体结果；不接收姓名/手机号，不重新报名。仅已提交原结果24小时内且明细未到期可取加密私密响应，返回replayed=true；无记录404仍先核对/原ID重试，执行中409，私密响应过期410转邮件/负责人。身份换新不能凭操作ID领取他人入口。"
+    },
+    {
+      "name": "BrandingGet",
+      "path": "/api/v1/public/branding/detail",
+      "roles": [
+        "ANONYMOUS"
+      ],
+      "auth": "ANON",
+      "aa": [
+        "2.4.3.4"
+      ],
+      "request": "BrandingGetRequest",
+      "response": "BrandingGetResponse",
+      "data": "BrandingView",
+      "method": "get",
+      "mutation": false,
+      "status": 200,
+      "upload": false,
+      "summary": "公开品牌呈现读取",
+      "notes": "免登录（匿名会话）读取站点名称/logo/favicon/门户宣传语；未配置项省略。v0.4.0 新增（ADR-049）。"
+    },
+    {
+      "name": "BrandingSave",
+      "path": "/api/v1/identity/branding/save",
+      "roles": [
+        "ADMIN"
+      ],
+      "auth": "STAFF",
+      "aa": [
+        "2.4.3.4"
+      ],
+      "request": "BrandingSaveRequest",
+      "response": "BrandingSaveResponse",
+      "data": "BrandingView",
+      "method": "post",
+      "mutation": true,
+      "status": 200,
+      "upload": false,
+      "summary": "品牌呈现保存",
+      "notes": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。"
     }
   ],
   "x-enum-pool": {

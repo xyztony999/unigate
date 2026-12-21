@@ -11,7 +11,8 @@ describe('业务表单与名单呈现',()=>{
  })
  it('动态映射选择官方列code，展示label且能更改',async()=>{
   const wrapper=mount(DynamicFields,{props:{modelValue:{countMode:'COMPANIONS'},definition:contract.schemas.FieldMapping,options:{nameColumn:[{value:'col-a',label:'家长姓名'}]}}})
-  const select=wrapper.findAll('select')[0];expect(select.text()).toContain('家长姓名');await select.setValue('col-a')
+  const trigger=wrapper.find('.m3-field');expect(trigger.text()).toContain('请选择');await trigger.trigger('click')
+  const item=wrapper.findAll('.m3-item').find(x=>x.text()==='家长姓名')!;expect(item).toBeDefined();await item.trigger('click')
   expect(wrapper.emitted('update:modelValue')?.[0][0]).toMatchObject({nameColumn:'col-a'})
  })
  it('响应只显示实际返回字段，秘密和内部ID不出现在详情中',()=>{
@@ -19,8 +20,8 @@ describe('业务表单与名单呈现',()=>{
   expect(wrapper.text()).toContain('测试家长');expect(wrapper.text()).not.toMatch(/csrf-secret|ticket-secret|proof-secret|private-id/)
  })
  it('所有确认页面路由唯一，85操作对应原合同且请求引用可解析',()=>{
-  expect(contract.pages).toHaveLength(33);expect(new Set(contract.pages.map(p=>p.route)).size).toBe(33)
-  expect(contract.operations).toHaveLength(85)
+  expect(contract.pages).toHaveLength(34);expect(new Set(contract.pages.map(p=>p.route)).size).toBe(34)
+  expect(contract.operations).toHaveLength(87)
   for(const op of contract.operations){expect(contract.schemas[op.request]).toBeDefined();for(const field of Object.values(contract.schemas[op.request].properties||{}))expect(schema(field as any)).toBeDefined()}
  })
  it('账号创建使用工作人员角色多选、密码控件和整数容量控件，不包含参与者账号',async()=>{

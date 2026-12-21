@@ -21,3 +21,6 @@
 ## 边界
 - datetime-local/文件选择等浏览器原生控件外观由 color-scheme 适配，未做完全自绘（M3 兼容策略）；真机视觉核对留部署验收。
 - 全量门控未跑（/validate 可升级）。
+
+## 补充（同日 v1.6）：菜单式下拉
+用户截图指出原生 select 弹出层仍非 Material。新增 M3Select 组件（外描边触发器+M3 菜单：surface 容器、4dp 圆角、状态层、选中项 secondaryContainer+勾选标记、键盘可达、贴底向上翻转、点外关闭），替换全部 6 处原生 select（侧栏当前活动/DynamicFields 枚举·选项·时区/A01 选活动/P03 验证方式），全站原生 select 归零。61 测试与构建复跑全绿。

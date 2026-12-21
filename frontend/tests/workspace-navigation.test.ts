@@ -59,6 +59,22 @@ describe('已知成功后的工作区导航',()=>{
   const originalId=getPending()!.operationId;await wrapper.findAll('button').find(b=>b.text()==='重试原操作')!.trigger('click');await flushPromises()
   finish(new Response(JSON.stringify({code:'AUTH_REQUIRED',message:'请重新登录'}),{status:401}));await flushPromises();expect(getPending()?.operationId).toBe(originalId);expect(wrapper.text()).toContain('结果待确认');wrapper.unmount()
  })
+ it('品牌设置页内编辑：读取预填并保存（ADR-049）',async()=>{
+  let saved:Record<string,unknown>|undefined
+  vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
+   if(url===operations.SessionBootstrap.path)return ok({csrfToken:'anon-csrf',clientContextId:'ctx',expiresAt:'2026-12-01T00:00:00Z'})
+   if(url.startsWith(operations.BrandingGet.path))return ok({name:'UniGate',logoUrl:null,faviconUrl:null,tagline:null,version:0})
+   if(url===operations.BrandingSave.path){saved=JSON.parse(String(init?.body||'{}'));return ok({name:'城东大学',version:1})}
+   throw new Error('unexpected request '+url)
+  }))
+  const{wrapper}=await workspace('A04','/admin/branding')
+  expect(wrapper.text()).toContain('品牌设置');expect(wrapper.text()).toContain('UniGate')
+  const nameInput=wrapper.findAll('input').find(i=>(i.element as HTMLInputElement).value==='UniGate')!
+  await nameInput.setValue('城东大学')
+  await wrapper.find('form').trigger('submit');await flushPromises()
+  expect(saved).toBeDefined();expect(saved!.version).toBe(0);expect(saved!.name).toBe('城东大学')
+  expect(wrapper.text()).toContain('品牌设置已保存。');wrapper.unmount()
+ })
  it('报名截止后引导卡给出时间与改期入口',async()=>{
   vi.stubGlobal('fetch',vi.fn(async(url:string)=>{
    if(url===operations.EventList.path)return ok({items:[],total:0,page:1,pageSize:20})
@@ -81,7 +97,8 @@ describe('已知成功后的工作区导航',()=>{
   mutationOp='EventUpdate';const{wrapper}=await workspace('O01')
   await wrapper.findAll('button').find(b=>b.text()==='更新活动信息')!.trigger('click');await flushPromises()
   const dialog=wrapper.find('[role=dialog]');expect(dialog.exists()).toBe(true)
-  await dialog.find('select').setValue('event');await flushPromises()
+  await dialog.find('.m3-field').trigger('click');await flushPromises()
+  await dialog.findAll('.m3-item').find(x=>x.text()==='旧名')!.trigger('click');await flushPromises()
   expect(((fetch as any).mock.calls as [string][]).some(([u])=>u.startsWith(operations.EventDetail.path))).toBe(true)
   const inputs=()=>wrapper.find('[role=dialog]').findAll('input')
   expect(inputs().some(i=>(i.element as HTMLInputElement).value==='家长见面会')).toBe(true)

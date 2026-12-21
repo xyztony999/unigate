@@ -161,7 +161,7 @@ func (e *itEnv) reset(t *testing.T) {
 	t.Helper()
 	ctx := context.Background()
 	rows, err := e.s.Rows(ctx, nil,
-		"select table_name from information_schema.tables where table_schema=current_schema() and table_name like 'ug_%' and table_name <> 'ug_schema_migration'")
+		"select table_name from information_schema.tables where table_schema=current_schema() and table_name like 'ug_%' and table_name <> 'ug_schema_migration' and table_name <> 'ug_branding'")
 	if err != nil {
 		t.Fatalf("list test tables: %v", err)
 	}
@@ -177,6 +177,12 @@ func (e *itEnv) reset(t *testing.T) {
 	}
 	if err := e.svc.BootstrapAccount(ctx); err != nil {
 		t.Fatalf("re-bootstrap admin: %v", err)
+	}
+	// Branding singleton survives truncation like the migration bookkeeping;
+	// reset it to deployment defaults so branding tests stay deterministic.
+	if _, err := e.s.Exec(ctx, nil,
+		"insert into ug_branding(id,name) values('00000000-0000-4000-8000-000000000001','UniGate') on conflict (id) do update set name='UniGate',logo_url=null,favicon_url=null,tagline=null,version=0"); err != nil {
+		t.Fatalf("reset branding defaults: %v", err)
 	}
 	hash, err := e.svc.Passwords.Encode(itAdminPassword)
 	if err != nil {

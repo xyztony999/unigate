@@ -1,6 +1,6 @@
 {
-  "sourcePath": "C:\\Users\\zhang\\.codex\\plugins\\cache\\ai-project-engine-local\\ai-project-engine\\0.4.0\\payload\\skills\\validation\\SKILL.md",
-  "sourceSha256": "07fefc86fd5abd92f4af614075f0af10bf734686216b62d17af2767ec47b774e",
+  "sourcePath": "C:\\Users\\zhang\\.zcode\\cli\\plugins\\cache\\ai-project-engine-market\\ai-project-engine\\1.2.1\\payload\\skills\\validation\\SKILL.md",
+  "sourceSha256": "aae79cd9e764b3e681b1c048b500710bf01ff2af4bd1e804f7138cdb38726a57",
   "knownRows": [
     {
       "id": "CH1-001",
@@ -216,7 +216,7 @@
     },
     {
       "id": "CH4-016a",
-      "requirement": "供应商冗余：supplier_id+supplier_code+supplier_name成组"
+      "requirement": "合作方冗余：partner_id+partner_code+partner_name成组"
     },
     {
       "id": "CH4-016b",

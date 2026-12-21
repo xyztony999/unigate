@@ -33,7 +33,7 @@ describe('平台拉取任务到名单导入的安全接续',()=>{
   await link.trigger('click');await flushPromises();expect(router.currentRoute.value.query.batchId).toBe(batchId)
   const read=requests.find(r=>r.op==='BatchDetail')!;expect(new URL(read.url,'http://localhost').searchParams.get('eventId')).toBe(eventId);expect(new URL(read.url,'http://localhost').searchParams.get('batchId')).toBe(batchId);expect(read.url).not.toContain('page=')
   expect(requests.some(r=>r.op==='BatchRows')).toBe(false);expect(wrapper.findAll('[role=dialog]')).toHaveLength(0)
-  await wrapper.findAll('button').find(b=>b.text()===operations.BatchPreview.summary)!.trigger('click');await flushPromises();expect(wrapper.findAll('option').some(o=>o.text()==='家长姓名')).toBe(true);expect(wrapper.findAll('label.field').some(f=>f.text().includes('批次'))).toBe(false)
+  await wrapper.findAll('button').find(b=>b.text()===operations.BatchPreview.summary)!.trigger('click');await flushPromises();const mapTrigger=wrapper.findAll('.m3-field').find(f=>f.text().includes('请选择'))!;await mapTrigger.trigger('click');expect(wrapper.findAll('.m3-item').some(o=>o.text()==='家长姓名')).toBe(true);expect(wrapper.findAll('label.field').some(f=>f.text().includes('批次'))).toBe(false)
   const deepLink=router.currentRoute.value.fullPath;wrapper.unmount();const refreshed=await workspace(deepLink);expect(requests.filter(r=>r.op==='BatchDetail')).toHaveLength(2);expect(refreshed.wrapper.text()).not.toContain('上传名单后');refreshed.wrapper.unmount()
  })
  it('非来源拉取任务的resultRef不能冒充导入批次',async()=>{

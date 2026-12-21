@@ -334,7 +334,7 @@
 
 **登录守卫**：未登录访问任何非公开路由（公开面=/login、/、/terminal/activate、/e/:eventId/register、/me/party、/e/:eventId/recover、/terminal/kiosk），守卫直接 `replace` 到 `/login?redirect=<原路径含查询串>`；删除「请先登录」等中间提示页。redirect 校验见 S01 节。mustChangePassword 守卫重定向 `/settings`。角色不可达页面沿用「此页面暂不可访问」卡（真实权限状态，非流程中转）。
 
-**侧栏分组与图标**：五组 24 条目（v1.5 增「主页」/home；可见性规则不变：O04/O09/C02/C03/S01/S04/P* 不入侧栏）。分组标题保持纯文本（不加图标、不加分割线），12px/--muted/600，层次靠间距（组上方 16px、首组 4px）。条目行=内联 SVG 图标 16×16 + 文字，间距 12px；图标 24 单位网格绘制、stroke-width 1.6、圆端点/圆拐角、currentColor 无填充，随文字状态着色（默认 --text-2、hover --text、active 主题主色）；不用 emoji、不用彩色图标、不引入图标库。active 为 M3 导航抽屉态：全圆角 pill（radius 100px）+ secondary-container 底 + on-secondary-container 文字 600，无左侧指示条。图标语义（navigation-ia.md §4.1）：home 主页、S02 cog、S03 shield-check、O01 calendar、O02 sliders、O03 users、O05 user-check、O06 link、O07 file-up、O08 monitor、O10 user-plus、O11 eraser、O12 chart-bar、O13 download、O14 archive、O15 send、O16 key、O17 list-checks、C01 scan、R01 chart-pie、R02 table、A01 id-card、A02 plug、A03 pulse；门户 log-in、ticket。移动端 ≤899px 横向滚动、图标+文字不换行、分组标题隐藏（不变）。图标仅用于侧栏与门户两处。
+**侧栏分组与图标**：五组 25 条目（v1.5 增「主页」/home，v1.7 增 A04 品牌设置；可见性规则不变：O04/O09/C02/C03/S01/S04/P* 不入侧栏）。分组标题保持纯文本（不加图标、不加分割线），12px/--muted/600，层次靠间距（组上方 16px、首组 4px）。条目行=内联 SVG 图标 16×16 + 文字，间距 12px；图标 24 单位网格绘制、stroke-width 1.6、圆端点/圆拐角、currentColor 无填充，随文字状态着色（默认 --text-2、hover --text、active 主题主色）；不用 emoji、不用彩色图标、不引入图标库。active 为 M3 导航抽屉态：全圆角 pill（radius 100px）+ secondary-container 底 + on-secondary-container 文字 600，无左侧指示条。图标语义（navigation-ia.md §4.1）：home 主页、A04 image、S02 cog、S03 shield-check、O01 calendar、O02 sliders、O03 users、O05 user-check、O06 link、O07 file-up、O08 monitor、O10 user-plus、O11 eraser、O12 chart-bar、O13 download、O14 archive、O15 send、O16 key、O17 list-checks、C01 scan、R01 chart-pie、R02 table、A01 id-card、A02 plug、A03 pulse；门户 log-in、ticket。移动端 ≤899px 横向滚动、图标+文字不换行、分组标题隐藏（不变）。图标仅用于侧栏与门户两处。
 
 **Material Design 3 视觉体系（v1.3）**：全站视觉按 M3 规则重做，不引入组件库。①色彩：Material 蓝 #1976D2 为种子主色（dark #A3C9FF），token 语义化——primary/primary-container/secondary-container 与 on-* 配对；检票成功/驳回保留绿/红语义色（独立于品牌色）；深色模式走面色阶（surface-container 分层）替代阴影。②形状：按钮/页签/导航项/徽章全圆角 pill，卡片 16dp，弹窗与确认框 28dp（M3 dialog），输入框 10dp 外描边（outline 色，focus 主色环）。③海拔：--shadow-1~3 三级（light 用于卡片 shadow-1、弹窗 shadow-3；dark 卡片无阴影走面色）。④状态层：filled 按钮 hover 叠 12% 白、tonal/text/pill hover 叠 10~12% 主色（color-mix 实现），禁用 38%。⑤字体：Roboto/系统栈，标题 600、按钮/条目 500；页面淡入与模态过渡沿用 --motion-1/2 与 M3 emphasized 曲线，reduced-motion 不变。品牌绿全面移除，历史规格中的「品牌绿系/green-soft」表述由本节取代。
 
@@ -344,7 +344,7 @@
 
 
 
-**员工主页 /home 与控件全量化（v1.5）**：登录后默认落地统一为 /home（mustChangePassword 仍先设置页）；公开门户已登录直接进 /home。主页=问候+角色 chip、负责人/管理员「我的活动」速览（活动名+状态 pill+报名窗口 chip（进行中附截止时间/未开始/已截止，语义同引导卡）+名额；行点击进活动主页 /settings 引导卡；READY 负责人行附「去审核」）、按角色聚合的快捷入口卡（活动列表/名单审核/检票台/统计；账号与授权/平台连接/后台任务；检票台/统计报表/我的有效授权），事件作用域入口用首个可用活动补全路由。侧栏「个人」组首位增「主页」条目（home 图标）。控件全量化：所有 select 去原生箭头改主题色 chevron（M3 外观），input/textarea hover 描边加深；路由守卫与公开面不变。**状态中文显示层映射（v1.2）**：wire 枚举 label 属冻结契约（如 READY=已发布准备），前端按 code 显示人话短语（草稿/已发布/检票中/检票暂停/已结束/已归档、已撤销/已过期），仅覆盖跨池无歧义码；不改契约、不改后端。
+**员工主页 /home 与控件全量化（v1.5，v1.6 补充菜单式下拉）**：登录后默认落地统一为 /home（mustChangePassword 仍先设置页）；公开门户已登录直接进 /home。主页=问候+角色 chip、负责人/管理员「我的活动」速览（活动名+状态 pill+报名窗口 chip（进行中附截止时间/未开始/已截止，语义同引导卡）+名额；行点击进活动主页 /settings 引导卡；READY 负责人行附「去审核」）、按角色聚合的快捷入口卡（活动列表/名单审核/检票台/统计；账号与授权/平台连接/后台任务；检票台/统计报表/我的有效授权），事件作用域入口用首个可用活动补全路由。侧栏「个人」组首位增「主页」条目（home 图标）。控件全量化：所有下拉统一为自绘 M3Select 组件（外描边触发器 + surface 菜单：4dp 圆角、状态层、选中项勾选标记、键盘 Enter/Space/↑↓/Esc、点外关闭、贴底向上翻转）——原生 select 弹出层无法按 Material 规范定制，v1.6 起全站零原生 select；input/textarea hover 描边加深；路由守卫与公开面不变。**状态中文显示层映射（v1.2）**：wire 枚举 label 属冻结契约（如 READY=已发布准备），前端按 code 显示人话短语（草稿/已发布/检票中/检票暂停/已结束/已归档、已撤销/已过期），仅覆盖跨池无歧义码；不改契约、不改后端。
 
 ## 更新记录
 
@@ -358,3 +358,5 @@
 | v1.3 | 2026-12-21 | 视觉重设计 | 全站视觉按 Material Design 3 重做（用户方向：去绿色、Material 规则）：M3 蓝 #1976D2 种子主色与 primary/secondary-container 语义 token、pill 按钮/导航/页签、卡片 16dp 与弹窗 28dp、三级海拔阴影（dark 走面色）、color-mix 状态层；检票成功/驳回语义色保留；侧栏节同步改 pill 形态表述。结构/路由/字段绑定/契约零变更，纯呈现层。 |
 | v1.4 | 2026-12-21 | /fix 交互增量 | update 型弹窗（EventUpdate/AccountUpdate/GrantSave/ConnectionSave）「选定即带出」：记录 id 字段变化时自动带出该记录当前字段与 version（EventUpdate 实拉 EventDetail，其余从已加载列表行），修「下拉选记录后提交缺 version 报『请先选择对应记录并刷新后操作。』」；变更保存成功后新 version 回写选中行。字段绑定与契约零变更。 |
 | v1.5 | 2026-12-21 | Material 全量化+员工主页 | 全部 select 控件 M3 化（自定义 chevron/主题适配）；新增员工主页 /home（登录默认落地，角色聚合入口+活动速览含报名窗口 chip）；侧栏 24 条目（+主页）；AC-17/18 默认落地语义同步。字段绑定与契约零变更。 |
+| v1.6 | 2026-12-21 | Material 菜单式下拉 | 新增 M3Select 组件替代全部 6 处原生 select（侧栏当前活动/表单枚举与选项与时区/A01 选活动/P03 验证方式）：M3 菜单规范（surface 容器、4dp 圆角、状态层、选中项 secondaryContainer+勾选、键盘可达、向上翻转）。字段绑定与契约零变更。 |
+| v1.7 | 2026-12-21 | 品牌可定制呈现 | 品牌消费（ADR-049 契约 v0.4.0）：侧栏/公开门户/报名页品牌区读 BrandingGet（logo 或站名回退），浏览器标题/favicon 跟随，门户呈现宣传语；新增 A04 品牌设置页（页内表单+品牌区预览，/admin/branding）；侧栏 25 条目。P01 报名表单美化（浮动标签外描边字段、随行步进器、时间/地点 chip、告知与同意行整理）。字段绑定按 v0.4.0 新增。 |

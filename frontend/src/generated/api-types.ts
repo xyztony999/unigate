@@ -69,6 +69,11 @@ export type GrantView = { "grantId": string; "accountId": string; "eventId": str
 export type EventView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number; "allocatedCount": number; "status": EventStatusValue; "version": number }
 export type EventPolicy = { "fields": FieldRules; "approvalMode": ApprovalModeValue; "phoneVerificationEnabled": boolean; "selfEditEnabled": boolean; "selfCancelEnabled": boolean; "selfServiceEndsAt"?: string; "retentionDays": number; "version": number }
 export type EventPublicView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "fields": FieldRules; "approvalMode": ApprovalModeValue; "phoneVerificationEnabled": boolean; "registrationAvailable": boolean; "registrationStartsAt"?: string; "registrationEndsAt"?: string; "notice": string; "noticeVersion": string; "retentionDays": number }
+export type BrandingGetRequest = {  }
+export type BrandingSaveRequest = { "operationId": string; "version": number; "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string }
+export type BrandingView = { "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string; "version": number }
+export type BrandingGetResponse = { "code": string; "message": string; "data": BrandingGetResponse; "requestId": string }
+export type BrandingSaveResponse = { "code": string; "message": string; "data": BrandingSaveResponse; "requestId": string }
 export type PartyView = { "partyId": string; "partyReference": string; "eventId": string; "fields": PartyInput; "requestedSize": number; "approvedSize": number; "pendingIncrease": number; "netAdmitted": number; "remainingCount": number; "status": PartyStatusValue; "progress": AdmissionProgressValue; "sourceType": SourceTypeValue; "version": number; "createdAt": string; "updatedAt": string; "hasAdmissionHistory": boolean }
 export type PartyAccessBundle = { "queryToken": string; "changeToken"?: string; "expiresAt": string }
 export type SubmissionView = { "party": PartyView; "access": PartyAccessBundle; "operationId": string; "replayed": boolean }
@@ -384,4 +389,6 @@ export interface OperationMap {
   ResourceFields: { request: ResourceFieldsRequest; data: ResourceFieldsView }
   GrantEventOptions: { request: GrantEventOptionsRequest; data: GrantEventOptionsView }
   RegistrationResult: { request: RegistrationResultRequest; data: SubmissionView }
+  BrandingGet: { request: BrandingGetRequest; data: BrandingView }
+  BrandingSave: { request: BrandingSaveRequest; data: BrandingView }
 }

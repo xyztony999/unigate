@@ -32,7 +32,7 @@ def main():
         if s.get('type')=='array': return 'array<'+type_text(s['items'])+'>'
         return '/'.join(s['type']) if isinstance(s.get('type'),list) else str(s.get('type'))
     check('module-input',data['module']=='unigate' and data['apiVersion']==spec['info']['version'] and data['basis']=='ADR-043','module/app/API and adopted basis consistent')
-    check('page-routes',len(pages)==33 and len({p['id'] for p in pages})==len({p['route'] for p in pages})==33,'33 unique page IDs and routes')
+    check('page-routes',len(pages)==34 and len({p['id'] for p in pages})==len({p['route'] for p in pages})==34,'34 unique page IDs and routes (v0.4.0 增 A04 品牌设置)')
     check('role-groups',set(p['group'] for p in pages)=={'shared','admin','organizer','checker','reader','participant'},'five business roles plus shared documents; kiosk is a participant mode')
     used={a['operation'] for p in pages for a in p['actions']}; protocol={p['operation'] for p in data['protocolOnly']}
     check('operation-coverage',set(ops)==used|protocol and used.isdisjoint(protocol),f'all {len(ops)} API operations mapped; OAuth callback protocol-only')
@@ -59,7 +59,7 @@ def main():
     check('dictionary-binding',all(f.get('enum') in enums and f.get('dictionary','').endswith('#'+f['enum']) for p in pages for k in ['requestFields','responseFields'] for f in p[k] if f.get('enum')),f'{len(enums)} shared dictionary pools, no invented page enum')
     fl=(WS/'00-architecture/function-list.md').read_text(encoding='utf-8')
     required=set(re.findall(r'^\| (FL-[AOCRP]-\d+) ',fl,re.M)); mapped={f for p in pages for f in p['fl']}
-    check('fl-page-coverage',len(required)==43 and required==mapped,'all 43 confirmed functions map to at least one page')
+    check('fl-page-coverage',len(required)==44 and required==mapped,'all 44 confirmed functions map to at least one page (v0.4.0 ADR-049)')
     check('entry-exit-accessibility',all(p.get('entry') and p.get('exit') and p.get('accessibility') for p in pages),'every page states entry/exit/touch/accessibility requirements')
     check('state-coverage',all({'initial','loading','empty','ready','submitting','success','rejected','unknown','forbidden','expired'}<=set(p['states']) for p in pages),'all pages define load/empty/error/unknown/expiry states')
     forbidden={'GateWalkIn','GateIncrease','GateCorrect','CredentialReissue','CredentialRevoke','ExportCreate','ExportDownload','PartyChange','PartyCancel','ReviewDecide'}

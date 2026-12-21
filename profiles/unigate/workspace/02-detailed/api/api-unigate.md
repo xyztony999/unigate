@@ -1873,6 +1873,28 @@ HTTP200 GrantEventOptionsResponse，data=GrantEventOptionsView。每次最多100
 
 成功HTTP200 RegistrationResultResponse，data=SubmissionView且replayed=true；只在原提交客户端、原提交成功且加密私密结果24小时内/个人明细未到期时返回。报名窗口关闭不阻止读取已提交原结果，不能触发新占额或重发通知。无记录404/执行中409不是新动作许可；身份不同401/403，私密结果过期410转已留邮件或负责人，429/500/503保持待确认。刷新后保留的仅为eventId/operationId/clientContextId即可查原结果，无需把原表单PII持久化到浏览器。
 
+#### 4.2.86 BrandingGet — 公开品牌呈现读取
+
+`GET /api/v1/public/branding/detail`；角色：ANONYMOUS；认证：ANON；AA：2.4.3.4。v0.4.0 新增。
+
+请求位置：URL query（无参数）。
+
+成功：HTTP 200，BrandingGetResponse，data=BrandingView。
+
+约束/结果：公开读取，免登录（匿名会话即可）；只返回品牌呈现要素，不返回任何活动业务数据。未配置项省略，消费端回退默认「UniGate」。
+
+重试/事务：安全读取。
+
+异常：身份400/401；内部或依赖未知500/503。
+
+#### 4.2.87 BrandingSave — 品牌呈现保存
+
+`POST /api/v1/identity/branding/save`；角色：ADMIN；认证：STAFF；AA：2.4.3.4。v0.4.0 新增。
+
+约束/结果：仅系统管理员；保存后公开端与管理端立即一致生效；version 乐观锁（409 BRAND_VERSION_CONFLICT 需刷新重试）。不承载活动业务数据。
+
+异常：请求/字段错误400或422；身份/范围401/403；版本冲突409；内部或依赖未知500/503。
+
 ### 4.3 共享 DTO 字段字典
 
 所有对象默认 additionalProperties=false；省略不代表允许null。枚举Value固定code+label，Code候选值见枚举池。分页DTO均items/total/page/pageSize。下表也包含请求内嵌对象，防止只写根字段却缺少内部字段。
@@ -2058,6 +2080,27 @@ bootstrap复用有效匿名身份；身份过期重新建立时clientContextId�
 | notice | string | 是 | minLength=1; maxLength=4000 |
 | noticeVersion | string | 是 | minLength=1; maxLength=80 |
 | retentionDays | integer | 是 | format=int32; minimum=1; maximum=2147483647 |
+
+#### BrandingView
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| name | string | 是 | minLength=1; maxLength=80; 站点名称，默认 UniGate |
+| logoUrl | string | 否（省略） | maxLength=500; 品牌图片地址，未配置省略并回退文字标识 |
+| faviconUrl | string | 否（省略） | maxLength=500; 浏览器图标地址，未配置省略并回退默认 |
+| tagline | string | 否（省略） | maxLength=200; 门户宣传语，未配置省略 |
+| version | integer | 是 | format=int32; minimum=0; 乐观锁版本 |
+
+#### BrandingSaveRequest
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| operationId | string | 是 | format=uuid; 幂等编号 |
+| version | integer | 是 | format=int32; 当前品牌版本，乐观锁 |
+| name | string | 是 | minLength=1; maxLength=80 |
+| logoUrl | string | 否（省略） | maxLength=500; 传空清除 |
+| faviconUrl | string | 否（省略） | maxLength=500; 传空清除 |
+| tagline | string | 否（省略） | maxLength=200; 传空清除 |
 
 #### PartyView
 
@@ -2911,3 +2954,4 @@ JSON引用、接口/路由唯一性、请求字段/幂等键、AA/FL追溯和枚
 | v0.4.1 | 2026-11-24 | 后端 Go 重写（wire 契约不变） | ADR-048：§1.2 后端候选 Java/JDK21/Spring Boot → Go（gin/slog/pgx，单二进制 cmd/unigate + internal/，替换 backend/），保留 PostgreSQL18/Vue3/OpenAPI3.1.1；新增"项目冻结契约覆盖 go-vue3 通用包络/分页/错误码规约"声明；慢哈希实现沿用 bcrypt cost12 + SHA-256 域分离预哈希（与 Java 一致，Argon2id 仅为未采用候选）。85操作 wire 契约（路径/字段/错误码/跨字段/授权/事务/幂等语义）与重划分基线逐结构一致（仅 x-aa-submodules 域标签/描述差异），33页PageSpec与25表DDL不变，前端零改动。Go 实现+142测试/41集成（-race净，service覆盖69.9%，修复5个真实bug）+部署适配完成，Gate2重判WARN放行。 |
 | v0.4.1注记 | 2026-12-09 | 契约冻结核对 | UX 动线重设计增量（D1 navigation-ia.md v1.0、D2 PRD v1.1 §9）核对：openapi-unigate.json sha256=11bbf80bc240a617913ba02135fdb12ec6703f8e0eb623d414397f4d0621fb8c（workspace 归档副本与 backend/internal/contract 内嵌副本字节一致，git 零改动），85操作/33页/25表DDL冻结不变，合同版本仍0.3.0。新前端呈现全部由既有操作聚合、无契约变更：/settings 设置聚合=PasswordChange+Logout+SessionMe（深色模式为纯前端 ThemeToggle，无操作）；公开门户=静态页无操作；管理流水线条=EventList 既有活动状态字段及各页既有查询。§1—5 未改动。 |
 | v0.3.2 | 2026-12-21 | 报名窗口公开可见性增量 | EventPublicView 增加可选字段 registrationStartsAt/registrationEndsAt（format=date-time，不进 required，向后兼容）：P01 报名页在未开放报名时区分「将于 X 开始/已于 Y 截止」。info.version 0.3.0→0.3.2；P01 PageSpec 增两绑定；后端 PublicEvent 组装补源字段。85 操作/路径/其余 DTO 不变。 |
+| v0.4.0 | 2026-12-21 | 品牌可定制增量 | ADR-049：新增 BrandingGet（公开 ANON）/BrandingSave（ADMIN STAFF）操作（85→87）及 BrandingView/BrandingSaveRequest/BrandingGetRequest schema、AA 2.4.3.4；info.version 0.3.2→0.4.0；新增 ug_branding 单例表（迁移 0002）。既有 85 操作 wire 零变更。 |

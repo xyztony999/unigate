@@ -2,9 +2,9 @@
   "scope": "D4-project-mechanical-document-checks",
   "basis": "ADR-043",
   "version": "1.0",
-  "pageCount": 33,
-  "operationCount": 85,
-  "fieldBindingCount": 2255,
+  "pageCount": 34,
+  "operationCount": 87,
+  "fieldBindingCount": 2266,
   "passed": 26,
   "failed": 0,
   "checks": [
@@ -16,7 +16,7 @@
     {
       "name": "page-routes",
       "status": "PASS",
-      "evidence": "33 unique page IDs and routes"
+      "evidence": "34 unique page IDs and routes (v0.4.0 增 A04 品牌设置)"
     },
     {
       "name": "role-groups",
@@ -26,7 +26,7 @@
     {
       "name": "operation-coverage",
       "status": "PASS",
-      "evidence": "all 85 API operations mapped; OAuth callback protocol-only"
+      "evidence": "all 87 API operations mapped; OAuth callback protocol-only"
     },
     {
       "name": "action-contracts",
@@ -46,7 +46,7 @@
     {
       "name": "field-paths",
       "status": "PASS",
-      "evidence": "2255 request/response bindings resolve in source schemas"
+      "evidence": "2266 request/response bindings resolve in source schemas"
     },
     {
       "name": "field-types",
@@ -76,7 +76,7 @@
     {
       "name": "fl-page-coverage",
       "status": "PASS",
-      "evidence": "all 43 confirmed functions map to at least one page"
+      "evidence": "all 44 confirmed functions map to at least one page (v0.4.0 ADR-049)"
     },
     {
       "name": "entry-exit-accessibility",
@@ -143,8 +143,8 @@
   "confirmationDecision": "ADR-044",
   "gate1EvaluatedByThisTool": false,
   "originalFxChecklistPassed": false,
-  "apiSha256": "b7da98bb2f1c3eca98b476428dd3d9b33e9c047c15b264ef336ee5f7dac3fab8",
-  "pageContractSha256": "d8aa227ba5748bb67abf211fcec9d1a2c8d0f5efc959797777982d68e665d38c",
+  "apiSha256": "2ce824a12f3bf7b146210b1a097d2d8902a662e01f5dca6dc468dd79c011181b",
+  "pageContractSha256": "08bff7c5ee94a5cd4bf7c4adc74f1cc3bfb4ecf915437e9487d37990e9adadae",
   "limitations": [
     "Documents only, not HTTP/Vue/device tests",
     "Gate 1 is assessed independently",

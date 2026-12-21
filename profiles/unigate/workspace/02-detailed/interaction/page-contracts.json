@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "status": "confirmed",
-  "apiVersion": "0.3.2",
+  "apiVersion": "0.4.0",
   "basis": "ADR-043",
   "module": "unigate",
   "app": "UniGate Web",
@@ -40770,6 +40770,250 @@
       "successResetSeconds": 5,
       "idleResetSeconds": 30,
       "unknownAutoReset": false
+    },
+    {
+      "id": "A04",
+      "group": "admin",
+      "title": "品牌设置",
+      "route": "/admin/branding",
+      "roles": [
+        "ADMIN"
+      ],
+      "layout": "settings_form",
+      "operations": [
+        "BrandingGet",
+        "BrandingSave"
+      ],
+      "primary": "BrandingGet",
+      "fl": [
+        "FL-A-004"
+      ],
+      "notes": "ADR-049 品牌可定制：页内表单（settings_form 页不做查询弹窗），保存后公开端与管理端立即生效；未配置回退默认「UniGate」。域名绑定走部署配置多域名白名单。",
+      "requestFields": [
+        {
+          "path": "operationId",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "operationId",
+          "source": "BrandingSaveRequest.operationId",
+          "limits": {
+            "format": "uuid"
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "version",
+          "type": "integer",
+          "required": true,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "资料版本",
+          "source": "BrandingSaveRequest.version",
+          "limits": {
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "name",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "站点名称",
+          "source": "BrandingSaveRequest.name",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visibility": "input",
+          "component": "text_input",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "logoUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "logo 地址",
+          "source": "BrandingSaveRequest.logoUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visibility": "input",
+          "component": "text_input",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "faviconUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "favicon 地址",
+          "source": "BrandingSaveRequest.faviconUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visibility": "input",
+          "component": "text_input",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "tagline",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "门户宣传语",
+          "source": "BrandingSaveRequest.tagline",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "input",
+          "component": "text_input",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        }
+      ],
+      "responseFields": [
+        {
+          "path": "name",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "站点名称",
+          "source": "BrandingView.name",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "logoUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "logo 地址",
+          "source": "BrandingView.logoUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "faviconUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "favicon 地址",
+          "source": "BrandingView.faviconUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "tagline",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "门户宣传语",
+          "source": "BrandingView.tagline",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "version",
+          "type": "integer",
+          "required": true,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "资料版本",
+          "source": "BrandingView.version",
+          "limits": {
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "BrandingGet",
+          "path": "/api/v1/public/branding/detail",
+          "method": "get",
+          "auth": "ANON",
+          "roles": [
+            "ANONYMOUS"
+          ],
+          "failure": "400/401请求或身份异常；500/503内部未知，安全读取可重试",
+          "visibleWhen": [],
+          "mutation": false
+        },
+        {
+          "operation": "BrandingSave",
+          "path": "/api/v1/identity/branding/save",
+          "method": "post",
+          "auth": "STAFF",
+          "roles": [
+            "ADMIN"
+          ],
+          "failure": "401/403停止权限动作；409按code区分：OPERATION_IN_PROGRESS沿原ID查询/等待，不新建，BRAND_VERSION_CONFLICT刷新重试；明确版本拒绝才刷新并确认新动作；网络未知沿原ID核对",
+          "visibleWhen": [
+            "登录且系统管理员"
+          ],
+          "mutation": true
+        }
+      ],
+      "columns": [],
+      "states": [
+        "initial",
+        "loading",
+        "empty",
+        "ready",
+        "submitting",
+        "success",
+        "rejected",
+        "unknown",
+        "forbidden",
+        "expired"
+      ],
+      "entry": "同源HTTPS；系统管理员会话；深链重新鉴权，不凭客户端路由授权限",
+      "exit": "返回平台管理组或主页；脏表单提示放弃",
+      "accessibility": "触控目标至少48 CSS px、错误关联字段、键盘可操作、品牌区预览有文字替代"
     }
   ],
   "protocolOnly": [

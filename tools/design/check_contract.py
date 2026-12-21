@@ -78,8 +78,8 @@ def main():
         m=re.search(r'(FL-([AOCRP])-\d+)',line)
         aa=re.search(r'\| AA ([0-9.]+) ',line)
         if m and aa: links.append((m[1],rolemap[m[2]],aa[1]))
-    check('fl-role-coverage',len(links)==43 and len({x[0] for x in links})==43 and all(any(a in o['aa'] and r in o['roles'] for o in ops) for _,r,a in links),'43 FL functions have a same-AA operation with matching role')
-    check('aa-leaves',len({x[2] for x in links})==23 and {x[2] for x in links}<={a for o in ops for a in o['aa']},'23 AA leaves covered')
+    check('fl-role-coverage',len(links)==44 and len({x[0] for x in links})==44 and all(any(a in o['aa'] and r in o['roles'] for o in ops) for _,r,a in links),'44 FL functions have a same-AA operation with matching role (v0.4.0 ADR-049)')
+    check('aa-leaves',len({x[2] for x in links})==24 and {x[2] for x in links}<={a for o in ops for a in o['aa']},'24 AA leaves covered (v0.4.0 ADR-049)')
     enums=spec['x-enum-pool']
     check('enum-values',all(schemas[n+'Code']['enum']==list(v) and set(schemas[n+'Value']['required'])=={'code','label'} for n,v in enums.items()),f'{len(enums)} enum pools match response value objects')
     pooltext=''.join((WS/'01-solution/common-spec'/n).read_text(encoding='utf-8') for n in ['03-common-enums.md','04-business-enum.md'])

@@ -4,7 +4,7 @@
 |---|---|
 | 版本 | v1.0 |
 | 日期 | 2026-10-21 |
-| 状态 | ADR-044确认七项交互，D4归档；设计规格，运行验证另行执行 |
+| 状态 | ADR-044确认七项交互，D4归档；v1.2 增 A04 品牌设置（ADR-049，契约 v0.4.0）；运行验证另行执行 |
 | App / 模块 | UniGate Web / unigate |
 | 输入 | API v0.3 / OpenAPI0.3.0；ADR-042/043/044 |
 | 类型 | 业务流程+来源集成+只读报表；页面使用本栈组件语义，不套用SCM引擎 |
@@ -379,6 +379,30 @@
 
 触控/无障碍：触控目标至少48 CSS px、文字+图标表达状态、键盘可操作、错误关联字段、数字输入整数；相机拒绝有工作人员辅助或扫码枪路径。
 
+## A04 品牌设置
+
+路由`/admin/branding`；角色：ADMIN；布局：settings_form；FL：FL-A-004。v1.2 新增（ADR-049）。
+
+进入：同源HTTPS；系统管理员会话；深链重新鉴权，不凭客户端路由授权限。
+
+页面组织：页内表单（规格 v1.2 起 settings_form 页不做查询弹窗）——站点名称（必填）、logo 地址、favicon 地址、门户宣传语；保存后公开端与管理端立即生效；表单上方实时预览品牌区（logo/名称）。未配置项省略并回退默认「UniGate」。
+
+### 查询、表单与系统绑定
+
+| API字段 | 展示名称 | 类型 | 控件 | 必填 | 可见/来源规则 | 精确边界 |
+|---|---|---|---|---|---|---|
+| BrandingGet.name | 站点名称 | string | readonly_value | 是 | 接口返回；公开端同步呈现 | {"minLength":1,"maxLength":80} |
+| BrandingGet.logoUrl | logo 地址 | string | readonly_value | 否 | 接口返回；省略回退文字标识 | {"maxLength":500} |
+| BrandingGet.faviconUrl | favicon 地址 | string | readonly_value | 否 | 接口返回；省略回退默认 | {"maxLength":500} |
+| BrandingGet.tagline | 门户宣传语 | string | readonly_value | 否 | 接口返回；门户首屏呈现 | {"maxLength":200} |
+| BrandingGet.version | 资料版本 | integer | system_binding | 是 | system；乐观锁 | {"format":"int32","minimum":0} |
+| BrandingSave.operationId | operationId | string | system_binding | 是 | system；幂等编号 | {"format":"uuid"} |
+| BrandingSave.name | 站点名称 | string | text_input | 是 | input；保存后立即生效 | {"minLength":1,"maxLength":80} |
+| BrandingSave.logoUrl | logo 地址 | string | text_input | 可省略 | input；传空清除 | {"maxLength":500} |
+| BrandingSave.faviconUrl | favicon 地址 | string | text_input | 可省略 | input；传空清除 | {"maxLength":500} |
+| BrandingSave.tagline | 门户宣传语 | string | text_input | 可省略 | input；门户首屏呈现 | {"maxLength":200} |
+| BrandingSave.version | 资料版本 | integer | system_binding | 是 | system；乐观锁，409 需刷新 | {"format":"int32","minimum":0} |
+
 ## 更新记录
 
 | 版本 | 日期 | 类型 | 说明 |
@@ -387,3 +411,4 @@
 | v1.0 | 2026-10-21 | 确认归档 | ADR-044选择1采用七项及默认流程；独立Gate1结果见报告，不授权业务代码 |
 | v1.0注记 | 2026-10-21 | Gate1一致性 | 409按业务code细分：处理中保留原ID；明确冲突才允许确认新动作，对齐API4.4。 |
 | v1.1 | 2026-12-10 | UX 使用评审增量 | A01「详情」改记录详情弹窗（记录全字段+针对该记录的可用动作），删除底部「当前选择」堆叠卡；活动授权列表以内联「选活动→查询授权」替代空查询弹窗（GrantList.eventId 必填语义不变）；管理页不显示活动报名二维码。字段绑定与动作表零变更，无新增操作。 |
+| v1.2 | 2026-12-21 | 品牌设置页新增 | ADR-049 契约增量 v0.4.0：新增 A04 品牌设置页（BrandingGet/BrandingSave，页内表单+品牌区预览）；33→34 页。字段绑定仅新增，零变更。 |

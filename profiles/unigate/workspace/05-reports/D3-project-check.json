@@ -3,18 +3,18 @@
   "contractDecision": "ADR-042",
   "projectBasisDecision": "ADR-043",
   "projectBasisAdopted": true,
-  "apiVersion": "0.3.0",
-  "operationCount": 85,
+  "apiVersion": "0.4.0",
+  "operationCount": 87,
   "checks": [
     {
       "name": "schema-references",
       "status": "PASS",
-      "evidence": "1229 local references resolve"
+      "evidence": "1234 local references resolve"
     },
     {
       "name": "operation-uniqueness",
       "status": "PASS",
-      "evidence": "85 unique operations and paths"
+      "evidence": "87 unique operations and paths"
     },
     {
       "name": "routes",
@@ -29,7 +29,7 @@
     {
       "name": "closed-objects",
       "status": "PASS",
-      "evidence": "270 closed object schemas"
+      "evidence": "275 closed object schemas"
     },
     {
       "name": "semantic-write-ids",
@@ -114,12 +114,12 @@
     {
       "name": "fl-role-coverage",
       "status": "PASS",
-      "evidence": "43 FL functions have a same-AA operation with matching role"
+      "evidence": "44 FL functions have a same-AA operation with matching role (v0.4.0 ADR-049)"
     },
     {
       "name": "aa-leaves",
       "status": "PASS",
-      "evidence": "23 AA leaves covered"
+      "evidence": "24 AA leaves covered (v0.4.0 ADR-049)"
     },
     {
       "name": "enum-values",
@@ -189,7 +189,7 @@
     {
       "name": "source-inventory",
       "status": "PASS",
-      "evidence": "164 embedded CH/GL source rows recovered and fingerprinted; missing definitions remain explicit"
+      "evidence": "ADR-043 project basis adopted: original-engine CH/GL inventory is version-specific and informational (recovered 164 rows from C:\\Users\\zhang\\.zcode\\cli\\plugins\\cache\\ai-project-engine-market\\ai-project-engine\\1.2.1\\payload\\skills\\validation\\SKILL.md); without ADR-043 the 164-row original baseline is required"
     }
   ],
   "passed": 37,

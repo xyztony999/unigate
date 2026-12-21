@@ -445,3 +445,7 @@ ADR-047执行结果（2026-11-11）：领域重划分文档深度级联完成—
 Gate1重跑结果（2026-11-11）：按新基线独立重跑PASS，见workspace/05-reports/gate1-unigate-2026-11-11.md（取代2026-10-21版）。机械D3 37/37、D4 26/26（2253绑定）、跨阶段19/19全部重跑通过；check_gate1.py两处基线锚点随ADR-047同步（BA L3=6、8聚合根）并在报告披露。Gate2结论维持（代码未动），D-5b重构后按新基线复查。
 
 ADR-048执行结果（2026-11-24）：后端 Go 全量重写交付——backend/ 为纯 Go（cmd/unigate + internal/，内嵌 25 表迁移），Java Maven 结构移除（git 14d226a 可恢复）。142 测试/41 集成全过、-race（-timeout 30m）净、service 覆盖 69.9%（Java 基线 87.59%，剩余防御分支记边界）；测试驱动修复 5 个真实 bug（tx set_config / Require typed-nil / RawJSON 嵌套 base64 / cleanup scope 顺序 / gateRecords actor_id）。wire 契约与 ADR-047 重划分基线逐结构一致（仅 x-aa-submodules 域标签/描述差异），Go 内嵌契约与前端 generated 已同步重划分基线。部署/dev 工具适配 Go 单二进制（CI setup-go、Linux 交叉编译、systemd/reset/nginx PORT=8090、文档去 JRE、local.py go run/test）。Gate2 重判 WARN 放行（0 CRITICAL），见 05-reports/gate2-unigate-2026-11-24.md 与 delivery-unigate-go-2026-11-24.md。浏览器/真机/现场容量/备份恢复属部署验收边界。上文 Java 交付证据为历史记录。
+
+## ADR-049：品牌与呈现可定制（受控契约增量 v0.4.0）
+
+2026-12-21 采纳（用户拍板"设置页可改+契约增量"，D0 三选一）。平台新增品牌设置能力：站点名称/logo/favicon/门户宣传语，公开 BrandingGet（ANON，/api/v1/public/branding/detail）+ 管理员 BrandingSave（STAFF ADMIN，/api/v1/identity/branding/save，乐观锁），存 ug_branding 单例表（迁移 0002），契约 85→87 操作、info.version 0.4.0、AA 2.4.3.4（叶 23→24）、FL-A-004（43→44）、新页 A04 /admin/branding（33→34 页）。域名绑定走部署配置多域名白名单（UNIGATE_ALLOWED_ORIGIN env），不进 UI。未配置回退默认 UniGate。域名绑定如未来需 UI 化另行增量。

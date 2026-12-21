@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { toZonedInput,fromZonedInput } from '../lib/validation'
 import { schema, label, contract, type Obj } from '../lib/contract'
+import M3Select from './M3Select.vue'
 const props=withDefaults(defineProps<{modelValue:Obj;definition:Obj;page?:Obj;operation?:string;prefix?:string;options?:Record<string,Obj[]>;locked?:string[];timeZone?:string}>(),{prefix:'',options:()=>({}),locked:()=>[],timeZone:'Asia/Shanghai'})
 const emit=defineEmits<{ 'update:modelValue':[Obj] }>()
 const TIMEZONES=['Asia/Shanghai','Asia/Hong_Kong','Asia/Taipei','Asia/Tokyo','Asia/Seoul','Asia/Singapore','Asia/Bangkok','Asia/Kolkata','Asia/Dubai','Europe/London','Europe/Paris','Europe/Berlin','Europe/Moscow','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Sao_Paulo','Australia/Sydney','Pacific/Auckland','UTC']
@@ -14,6 +15,7 @@ function title(key:string,path:string){return label(path,props.page,props.operat
 function values(s:Obj):string[] {return schema(s).enum||[]}
 function enumText(code:string){for(const dict of Object.values(contract.enums)) if(dict[code]) return dict[code];return code}
 function choices(key:string,path:string):Obj[]{return props.options[path]||props.options[key]||[]}
+function asOpts(list:Obj[]):{value:string;label:string}[]{return list.map((o:Obj)=>({value:String(o.value),label:String(o.label)}))}
 function arrayUpdate(key:string,value:string,checked:boolean){const current=props.modelValue[key]||[];update(key,checked?[...current,value]:current.filter((x:string)=>x!==value))}
 function dateUpdate(key:string,v:string){update(key,fromZonedInput(v,props.modelValue.timeZone||props.timeZone))}
 function localDate(v:any){return toZonedInput(v,props.modelValue.timeZone||props.timeZone)}
@@ -29,9 +31,9 @@ function setRow(key:string,index:number,value:Obj){const arr=[...(props.modelVal
       <fieldset v-else-if="f.s.type==='array'" class="field-group full"><legend>{{title(f.key,f.path)}}<span v-if="(schema(definition).required||[]).includes(f.key)" class="required"> *</span></legend><label class="check-choice" v-for="value in values(f.s.items)" :key="value"><input type="checkbox" :checked="(modelValue[f.key]||[]).includes(value)" @change="arrayUpdate(f.key,value,($event.target as HTMLInputElement).checked)">{{enumText(value)}}</label><label class="check-choice" v-for="item in choices(f.key,f.path)" :key="item.value"><input type="checkbox" :checked="(modelValue[f.key]||[]).includes(item.value)" @change="arrayUpdate(f.key,item.value,($event.target as HTMLInputElement).checked)">{{item.label}}</label><p v-if="!values(f.s.items).length&&!choices(f.key,f.path).length" class="muted">请先在记录列表中选择适用项。</p></fieldset>
       <label v-else-if="f.s.type==='boolean'" class="toggle-field"><input type="checkbox" :checked="modelValue[f.key]===true" @change="update(f.key,($event.target as HTMLInputElement).checked)"><span>{{title(f.key,f.path)}}</span></label>
       <label v-else class="field" :class="{full:(f.s.maxLength||0)>500}"><span>{{title(f.key,f.path)}}<span v-if="(schema(definition).required||[]).includes(f.key)" class="required"> *</span></span>
-        <select v-if="values(f.s).length" :value="modelValue[f.key]||''" :required="(schema(definition).required||[]).includes(f.key)" @change="update(f.key,($event.target as HTMLSelectElement).value)"><option value="">请选择</option><option v-for="value in values(f.s)" :key="value" :value="value">{{enumText(value)}}</option></select>
-        <select v-else-if="choices(f.key,f.path).length" :value="modelValue[f.key]||''" :required="(schema(definition).required||[]).includes(f.key)" @change="update(f.key,($event.target as HTMLSelectElement).value)"><option value="">请选择</option><option v-for="item in choices(f.key,f.path)" :key="item.value" :value="item.value">{{item.label}}</option></select>
-        <select v-else-if="f.key==='timeZone'" :value="modelValue[f.key]||'Asia/Shanghai'" :required="(schema(definition).required||[]).includes(f.key)" @change="update(f.key,($event.target as HTMLSelectElement).value)"><option v-for="tz in TIMEZONES" :key="tz" :value="tz">{{tz}}</option></select>
+        <M3Select v-if="values(f.s).length" :model-value="String(modelValue[f.key]||'')" :options="[{value:'',label:'请选择'},...values(f.s).map((v:string)=>({value:v,label:enumText(v)}))]" :aria-label="title(f.key,f.path)" @update:model-value="update(f.key,$event)" />
+        <M3Select v-else-if="choices(f.key,f.path).length" :model-value="String(modelValue[f.key]||'')" :options="[{value:'',label:'请选择'},...asOpts(choices(f.key,f.path))]" :aria-label="title(f.key,f.path)" @update:model-value="update(f.key,$event)" />
+        <M3Select v-else-if="f.key==='timeZone'" :model-value="String(modelValue[f.key]||'Asia/Shanghai')" :options="TIMEZONES.map((tz:string)=>({value:tz,label:tz}))" :aria-label="title(f.key,f.path)" @update:model-value="update(f.key,$event)" />
         <input v-else-if="f.s.format==='binary'" type="file" accept=".csv,.xlsx" :required="(schema(definition).required||[]).includes(f.key)" @change="update(f.key,($event.target as HTMLInputElement).files?.[0])">
         <input v-else-if="f.s.format==='date-time'" type="datetime-local" :value="localDate(modelValue[f.key])" :required="(schema(definition).required||[]).includes(f.key)" @input="dateUpdate(f.key,($event.target as HTMLInputElement).value)">
         <textarea v-else-if="(f.s.maxLength||0)>500 && !/token|secret|password|pairing/i.test(f.key)" :value="modelValue[f.key]||''" :maxlength="f.s.maxLength" :required="(schema(definition).required||[]).includes(f.key)" rows="4" @input="update(f.key,($event.target as HTMLTextAreaElement).value)" />

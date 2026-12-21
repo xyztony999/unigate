@@ -25,6 +25,7 @@ export const ICON_PATHS:Record<string,string>={
   plug:'M9.2 3.4v3.8 M14.8 3.4v3.8 M6.6 7.2h10.8v2.6a5.4 5.4 0 0 1-10.8 0z M12 15.2v2.2a3.4 3.4 0 0 0 3.4 3.4h1.8',
   pulse:'M2.8 12h4.2l2.4-6.2 4.4 12.4 2.4-6.2h5',
   'log-in':'M13.6 3.8h4.6a1.8 1.8 0 0 1 1.8 1.8v12.8a1.8 1.8 0 0 1-1.8 1.8h-4.6 M3.8 12h9.8 M10 8.4l3.6 3.6-3.6 3.6',
+  image:'M4.6 4.6h14.8a1 1 0 0 1 1 1v12.8a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1z M4.2 15.4l4.6-4.6 4 4 3.2-3.2 4.4 4.4 M14.7 8.7a1.3 1.3 0 1 0 .01 0',
   home:'M4.2 10.6 12 3.6l7.8 7 M6.2 9.4v9.8a.9.9 0 0 0 .9.9h3.3v-5.6h3.2v5.6h3.3a.9.9 0 0 0 .9-.9V9.4',
   ticket:'M3.4 9a2.6 2.6 0 0 1 0 5.2v2.2a1.8 1.8 0 0 0 1.8 1.8h13.6a1.8 1.8 0 0 0 1.8-1.8v-2.2a2.6 2.6 0 0 1 0-5.2V7.6a1.8 1.8 0 0 0-1.8-1.8H5.2a1.8 1.8 0 0 0-1.8 1.8z M14.6 5.8v12.4',
 }
@@ -32,7 +33,7 @@ export const ICON_PATHS:Record<string,string>={
 export const NAV_ICONS:Record<string,string>={
   S02:'cog',S03:'shield-check',
   O01:'calendar',O02:'sliders',O03:'users',O05:'user-check',O06:'link',O07:'file-up',O08:'monitor',O10:'user-plus',O11:'eraser',O12:'chart-bar',O13:'download',O14:'archive',O15:'send',O16:'key',O17:'list-checks',
-  C01:'scan',
+  C01:'scan',A04:'image',
   R01:'chart-pie',R02:'table',
   A01:'id-card',A02:'plug',A03:'pulse',
   portalLogin:'log-in',portalTicket:'ticket',
