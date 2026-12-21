@@ -4,7 +4,7 @@
 |---|---|
 | 版本 | v1.1 |
 | 日期 | 2026-12-09 |
-| 状态 | v1.0 ADR-044确认归档；v1.1 UX 动线重设计增量（登录守卫、公开门户、设置聚合、侧栏图标、动效）；v1.2 列表详情弹窗与状态中文显示层映射（应用壳），字段绑定冻结不变 |
+| 状态 | v1.0 ADR-044确认归档；v1.1 UX 动线重设计增量（登录守卫、公开门户、设置聚合、侧栏图标、动效）；v1.2 列表详情弹窗与状态中文显示层映射（应用壳）；v1.3 Material Design 3 视觉体系（Material 蓝主色替代品牌绿），字段绑定冻结不变 |
 | App / 模块 | UniGate Web / unigate |
 | 输入 | API v0.4 / OpenAPI0.3.0（sha256=11bbf80b…冻结）；ADR-042/043/044；navigation-ia.md v1.0、PRD v1.1 §9 |
 | 类型 | 业务流程+来源集成+只读报表；页面使用本栈组件语义，不套用SCM引擎 |
@@ -334,7 +334,9 @@
 
 **登录守卫**：未登录访问任何非公开路由（公开面=/login、/、/terminal/activate、/e/:eventId/register、/me/party、/e/:eventId/recover、/terminal/kiosk），守卫直接 `replace` 到 `/login?redirect=<原路径含查询串>`；删除「请先登录」等中间提示页。redirect 校验见 S01 节。mustChangePassword 守卫重定向 `/settings`。角色不可达页面沿用「此页面暂不可访问」卡（真实权限状态，非流程中转）。
 
-**侧栏分组与图标**：五组 23 条目（可见性规则不变：O04/O09/C02/C03/S01/S04/P* 不入侧栏）。分组标题保持纯文本（不加图标、不加分割线），12px/--muted/600，层次靠间距（组上方 16px、首组 4px）。条目行=内联 SVG 图标 16×16 + 文字，间距 10px；图标 24 单位网格绘制、stroke-width 1.6、圆端点/圆拐角、currentColor 无填充，随文字状态着色（默认 --text-2、hover --text、active --green，品牌绿系）；不用 emoji、不用彩色图标、不引入图标库。active 沿用 green-soft 背景+green 文字+700，不加左侧指示条。图标语义（navigation-ia.md §4.1）：S02 cog、S03 shield-check、O01 calendar、O02 sliders、O03 users、O05 user-check、O06 link、O07 file-up、O08 monitor、O10 user-plus、O11 eraser、O12 chart-bar、O13 download、O14 archive、O15 send、O16 key、O17 list-checks、C01 scan、R01 chart-pie、R02 table、A01 id-card、A02 plug、A03 pulse；门户 log-in、ticket。移动端 ≤899px 横向滚动、图标+文字不换行、分组标题隐藏（不变）。图标仅用于侧栏与门户两处。
+**侧栏分组与图标**：五组 23 条目（可见性规则不变：O04/O09/C02/C03/S01/S04/P* 不入侧栏）。分组标题保持纯文本（不加图标、不加分割线），12px/--muted/600，层次靠间距（组上方 16px、首组 4px）。条目行=内联 SVG 图标 16×16 + 文字，间距 12px；图标 24 单位网格绘制、stroke-width 1.6、圆端点/圆拐角、currentColor 无填充，随文字状态着色（默认 --text-2、hover --text、active 主题主色）；不用 emoji、不用彩色图标、不引入图标库。active 为 M3 导航抽屉态：全圆角 pill（radius 100px）+ secondary-container 底 + on-secondary-container 文字 600，无左侧指示条。图标语义（navigation-ia.md §4.1）：S02 cog、S03 shield-check、O01 calendar、O02 sliders、O03 users、O05 user-check、O06 link、O07 file-up、O08 monitor、O10 user-plus、O11 eraser、O12 chart-bar、O13 download、O14 archive、O15 send、O16 key、O17 list-checks、C01 scan、R01 chart-pie、R02 table、A01 id-card、A02 plug、A03 pulse；门户 log-in、ticket。移动端 ≤899px 横向滚动、图标+文字不换行、分组标题隐藏（不变）。图标仅用于侧栏与门户两处。
+
+**Material Design 3 视觉体系（v1.3）**：全站视觉按 M3 规则重做，不引入组件库。①色彩：Material 蓝 #1976D2 为种子主色（dark #A3C9FF），token 语义化——primary/primary-container/secondary-container 与 on-* 配对；检票成功/驳回保留绿/红语义色（独立于品牌色）；深色模式走面色阶（surface-container 分层）替代阴影。②形状：按钮/页签/导航项/徽章全圆角 pill，卡片 16dp，弹窗与确认框 28dp（M3 dialog），输入框 10dp 外描边（outline 色，focus 主色环）。③海拔：--shadow-1~3 三级（light 用于卡片 shadow-1、弹窗 shadow-3；dark 卡片无阴影走面色）。④状态层：filled 按钮 hover 叠 12% 白、tonal/text/pill hover 叠 10~12% 主色（color-mix 实现），禁用 38%。⑤字体：Roboto/系统栈，标题 600、按钮/条目 500；页面淡入与模态过渡沿用 --motion-1/2 与 M3 emphasized 曲线，reduced-motion 不变。品牌绿全面移除，历史规格中的「品牌绿系/green-soft」表述由本节取代。
 
 **动效规范**：token `--motion-1:120ms`（hover/焦点/折叠）、`--motion-2:200ms`（页面淡入、模态与确认框）、`--ease-out:cubic-bezier(.2,0,0,1)`，仅定义于 `:root`，深色模式不设独立值。页面淡入：工作区路由切换主内容单次 opacity+translateY(4px) 入场（--motion-2），无逐元素 stagger。模态/确认框：遮罩淡入 --motion-2，面板 opacity+scale(.98→1) --motion-2，关闭 --motion-1。交互反馈过渡 --motion-1。不做逐段上浮、卡片 hover 浮起、循环动画；`prefers-reduced-motion` 下动画与过渡一并失效（scroll-behavior:auto、transition/animation-duration:1ms、iteration-count:1），任何信息不依赖动画传达；业务状态以文字+颜色+图标冗余表达。
 
@@ -351,3 +353,4 @@
 | v1.0注记 | 2026-10-21 | Gate1一致性 | 409按业务code细分：处理中保留原ID；明确冲突才允许确认新动作，对齐API4.4。 |
 | v1.1 | 2026-12-09 | UX 动线重设计增量 | S01 增 redirect 回原页规则；S02 由 dialog 改页内表单并绑定呈现路由 /settings；新增公开门户（/，静态无操作）与设置聚合页规格；新增应用壳节（登录守卫、侧栏五组 23 条目内联 SVG 图标与层次、动效 token 与 reduced-motion）。S03/S04 与全部字段绑定不变；契约页/操作零新增。 |
 | v1.2 | 2026-12-10 | UX 使用评审增量 | 应用壳新增两节：列表详情弹窗（详情=居中弹窗含适用动作，废除底部选中卡）与状态中文显示层映射（wire label 冻结不动）。字段绑定与契约零变更。 |
+| v1.3 | 2026-12-21 | 视觉重设计 | 全站视觉按 Material Design 3 重做（用户方向：去绿色、Material 规则）：M3 蓝 #1976D2 种子主色与 primary/secondary-container 语义 token、pill 按钮/导航/页签、卡片 16dp 与弹窗 28dp、三级海拔阴影（dark 走面色）、color-mix 状态层；检票成功/驳回语义色保留；侧栏节同步改 pill 形态表述。结构/路由/字段绑定/契约零变更，纯呈现层。 |
