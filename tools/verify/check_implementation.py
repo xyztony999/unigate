@@ -106,7 +106,7 @@ def main():
            'allVue': frontend_coverage.get('allVue'), 'total': frontend_coverage.get('total')})
     source_files = [p for p in (ROOT / 'frontend/src').rglob('*') if p.suffix in ['.ts', '.vue'] and p.name != 'api-types.ts']
     source_files += list((ROOT / 'frontend/tests').rglob('*.ts'))
-    source_files += [ROOT / 'frontend/package-lock.json', ROOT / 'frontend/vite.config.ts']
+    source_files += [ROOT / 'frontend/pnpm-lock.yaml', ROOT / 'frontend/vite.config.ts']
     source_hash = hashlib.sha256()
     for file in sorted(source_files):
         source_hash.update(str(file.relative_to(ROOT / 'frontend')).replace('\\', '/').encode())

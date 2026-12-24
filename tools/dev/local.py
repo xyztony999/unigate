@@ -132,7 +132,7 @@ def main():
         # Go single binary; PORT stays at the default 8080 to match the Vite dev proxy.
         run([shutil.which('go') or 'go', 'run', './cmd/unigate'], cwd=ROOT / 'backend', env=environment())
     elif args.command == 'frontend':
-        run([shutil.which('npm') or 'npm', '--prefix', 'frontend', 'run', 'dev'])
+        run([shutil.which('pnpm') or 'pnpm', '--dir', 'frontend', 'run', 'dev'])
     elif args.command == 'verify':
         go = shutil.which('go') or 'go'
         backend = ROOT / 'backend'
@@ -140,8 +140,8 @@ def main():
         run([go, 'build', './...'], cwd=backend, env=test_env)
         run([go, 'vet', './...'], cwd=backend, env=test_env)
         run([go, 'test', './...'], cwd=backend, env=test_env)
-        run([shutil.which('npm') or 'npm', '--prefix', 'frontend', 'run', 'build'])
-        run([shutil.which('npm') or 'npm', '--prefix', 'frontend', 'test'])
+        run([shutil.which('pnpm') or 'pnpm', '--dir', 'frontend', 'run', 'build'])
+        run([shutil.which('pnpm') or 'pnpm', '--dir', 'frontend', 'test'])
 
 
 if __name__ == '__main__':

@@ -8,10 +8,11 @@ UniGate 是面向大学新生与家长见面会的报名、同行组检票和统
 |---|---|---|
 | Go | 以 `backend/go.mod` 的 `go` 指令为准（当前 1.26） | 后端与迁移 |
 | Node.js | 22.12+ | 前端构建与测试 |
+| pnpm | 12（版本由 `frontend/package.json` 的 `packageManager` 钉住） | 前端依赖安装与脚本 |
 | Python | 3.12+ | 本地开发助手 `tools/dev/local.py`（管理隔离 PostgreSQL） |
 
 ```powershell
-npm --prefix frontend ci
+pnpm --dir frontend install --frozen-lockfile
 python tools/dev/local.py db-start          # 下载校验隔离 PostgreSQL，创建开发库与测试库
 python tools/dev/local.py backend           # 终端一：起后端
 python tools/dev/local.py frontend          # 终端二：起前端（http://localhost:5173）
@@ -27,8 +28,8 @@ python tools/dev/local.py db-stop
 cd backend && go build ./... && go vet ./... && go test ./...
 
 # 前端
-npm --prefix frontend test
-npm --prefix frontend run build
+pnpm --dir frontend test
+pnpm --dir frontend run build
 ```
 
 ## 目录结构
