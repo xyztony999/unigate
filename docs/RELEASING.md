@@ -8,7 +8,7 @@
 `.github/workflows/deploy.yml` 在 **push 到 `main` 或 Actions 手动触发** 时运行（没有 paths 过滤——任何推送到 `main` 都会走完整构建并部署，即使只改文档也会产生一个新的 release 目录并重启服务）：
 
 1. `backend` 作业：PostgreSQL 18.6 服务容器 → `go build ./... && go vet ./... && go test ./...` → 交叉编译 Linux amd64 静态单二进制
-2. `frontend` 作业：`npm --prefix frontend ci` → `npm test` → `npm run build`
+2. `frontend` 作业：`pnpm --dir frontend install --frozen-lockfile` → `pnpm --dir frontend test` → `pnpm --dir frontend run build`
 3. `deploy` 作业（`environment: production`，可配人工审批/分支限制）：payload 上传到服务器 `/opt/unigate/releases/<GITHUB_SHA>/`，执行 `deploy.sh`（`DEPLOY_MODE=systemd`）或 `deploy-bt.sh`（`DEPLOY_MODE=bt` 宝塔 Go 项目）
 
 `deploy.sh` 行为：更新 systemd 单元 → 原子切换前端目录（留 `.old`）→ 替换二进制（留 `.prev`）→ `systemctl restart unigate` → 健康检查 `http://127.0.0.1:<APP_PORT>/api/v1/`（90 秒超时，含内嵌 SQL 迁移）→ **失败自动回滚二进制与站点目录并非零退出** → 成功清理旧 release（默认保留 5 份）。
@@ -34,7 +34,7 @@
    ```bash
    python tools/dev/local.py db-start        # 起隔离 PostgreSQL（首次自动下载校验）
    cd backend && go build ./... && go vet ./... && go test ./... && cd ..
-   npm --prefix frontend ci && npm --prefix frontend test && npm --prefix frontend run build
+   pnpm --dir frontend install --frozen-lockfile && pnpm --dir frontend test && pnpm --dir frontend run build
    ```
    注意：直接 `go test` 不给 `UNIGATE_TEST_DB_*` 会跳过数据库测试，不算完整验收（README「验证」节）。
 3. **配置契约**：新增/改名环境变量或端口改动必须同步 `deploy/unigate.env.example`、`docs/deployment.md`；生产 **`PORT` / nginx `proxy_pass` / GitHub variable `APP_PORT` 三处一致（默认 8090）**。

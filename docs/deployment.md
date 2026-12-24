@@ -128,7 +128,7 @@ cat unigate-deploy.pub >> ~/.ssh/authorized_keys        # 追加到服务器部�
 `deploy.yml` 在 push 到 `main` 或手动触发时:
 
 1. `backend` 作业:起 PostgreSQL 18.6 服务容器,跑 `go build ./... && go vet ./... && go test ./...`(单元 + 集成测试),再 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o unigate ./cmd/unigate` 交叉编译,产物为 Linux 单二进制 `unigate`;
-2. `frontend` 作业:`npm ci` → Vitest → 生产构建,打包 `dist`;
+2. `frontend` 作业:`pnpm install --frozen-lockfile` → Vitest → 生产构建,打包 `dist`;
 3. `deploy` 作业(引用 `production` 环境):打包 payload(二进制 `unigate`、`dist`、`deploy.sh`、`docker-compose.yml`、`unigate.service`、`reset-admin.sh`)经 `scp/ssh` 上传到 `/opt/unigate/releases/<sha>/` 并执行 `deploy.sh`。
 
 `deploy.sh` 在服务器上:按需更新 systemd 单元(compose 文件仅在启用 Docker 数据库时更新),并把 `reset-admin.sh` 固化到 `/opt/unigate/`(不随 release 清理)→ 原子切换前端目录(保留 `.old`)→ 替换后端二进制(保留 `.prev`,并补可执行位)→ `systemctl restart` → 以 `http://127.0.0.1:8090/api/v1/`(端口取 `APP_PORT`)返回任意 HTTP 状态(404/401 即存活)判定健康,90 秒超时(含首次内嵌 SQL 迁移)→ **失败自动回滚二进制与站点目录并退出非零令流水线变红** → 成功则清理旧 release(默认保留 5 份)。部署窗口为重启的数秒级停机(Go 进程启动为亚秒级,无 JVM 预热)。

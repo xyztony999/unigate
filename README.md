@@ -20,10 +20,10 @@
 
 ## 本地启动
 
-需要 Go（版本以 `backend/go.mod` 的 `go` 指令为准）、Node.js 22.12+、Python 3.12+。下面命令在项目根执行。前端已在 Windows、Node 22.23.3 上验证；后端为 Go 单二进制，无需 Java/Maven。
+需要 Go（版本以 `backend/go.mod` 的 `go` 指令为准）、Node.js 22.12+、pnpm 12、Python 3.12+。下面命令在项目根执行。前端已在 Windows、Node 22.23.3 上验证；后端为 Go 单二进制，无需 Java/Maven。
 
 ```powershell
-npm --prefix frontend ci
+pnpm --dir frontend install --frozen-lockfile
 python tools/dev/local.py db-start
 ```
 
@@ -73,7 +73,7 @@ node tools/verify/browser-smoke.mjs
 
 ## 部署与现场使用
 
-生产前端由 `npm --prefix frontend run build` 输出到 `frontend/dist`；后端由 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o unigate ./cmd/unigate` 交叉编译为 Linux 静态单二进制，服务器无需 Java 等任何运行时（常驻内存约 50MB，2核2G 即可）。使用同源 HTTPS，静态服务器设置 SPA fallback，并将 `/api` 代理到后端（生产端口 8090，与 `unigate.env` 的 `PORT` 一致）；`UNIGATE_ALLOWED_ORIGIN` 与实际地址一致，生产保留默认 Secure Cookie。本地助手关闭 Secure 仅用于本机 HTTP。GitHub Actions 自动化部署（阿里云 ECS · 宝塔面板）的流水线与一次性初始化步骤见 [部署指南](docs/deployment.md)。
+生产前端由 `pnpm --dir frontend run build` 输出到 `frontend/dist`；后端由 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o unigate ./cmd/unigate` 交叉编译为 Linux 静态单二进制，服务器无需 Java 等任何运行时（常驻内存约 50MB，2核2G 即可）。使用同源 HTTPS，静态服务器设置 SPA fallback，并将 `/api` 代理到后端（生产端口 8090，与 `unigate.env` 的 `PORT` 一致）；`UNIGATE_ALLOWED_ORIGIN` 与实际地址一致，生产保留默认 Secure Cookie。本地助手关闭 Secure 仅用于本机 HTTP。GitHub Actions 自动化部署（阿里云 ECS · 宝塔面板）的流水线与一次性初始化步骤见 [部署指南](docs/deployment.md)。
 
 保持主密钥稳定，独立保护活动密钥目录及删除墓碑，**恢复旧数据库时不能回滚该目录**。受管文件存于非公开目录。备份覆盖尚需部署方提供证据，清理报告会明确保留未验证状态，不将数据库删除冒充所有副本删除。配置细节见 [后端说明](backend/README.md) 和 [前端说明](frontend/README.md)。
 

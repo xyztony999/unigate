@@ -6,6 +6,6 @@
 
 浏览器脚本需要已运行的本地前后端和 PostgreSQL、已安装 Edge，以及根 README 中说明的 Playwright 依赖。每轮新建测试活动；不清空已有开发数据，不连接真实平台账号或对外发送通知。
 
-`python tools/dev/local.py verify` 执行真实 PostgreSQL 的 Maven 集成验证、前端类型检查/构建及 Vitest。覆盖率分别见 JaCoCo 和 `npm --prefix frontend run test:coverage`。缺少专用测试数据库时不能用测试跳过代替通过。
+`python tools/dev/local.py verify` 执行真实 PostgreSQL 的 Maven 集成验证、前端类型检查/构建及 Vitest。覆盖率分别见 JaCoCo 和 `pnpm --dir frontend run test:coverage`。缺少专用测试数据库时不能用测试跳过代替通过。
 
 判定依据为活动栈 SW-01—07、引擎 GR-01—06 和确认的业务合同，人工复核及实际边界记录于 `profiles/unigate/workspace/05-reports/gate2-unigate-2026-10-21.md`。设备/真实外部权限/性能/部署备份证据均单独验收，不由本工具出具认证。

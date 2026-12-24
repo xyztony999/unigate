@@ -4,24 +4,24 @@ Vue 3 + TypeScript + Vite，面向活动负责人、工作人员、校方及参�
 
 ## 本地运行
 
-需要 Node.js 22.12 或以上。本项目已在 Node 22.23.3 / npm 10.9.9 上验证。安装使用锁文件和项目 `.npmrc`；后者固定官方 npm registry，并避免 npm 10 的可选 peer 自动解析异常。
+需要 Node.js 22.12 或以上和 pnpm 12（版本由 `package.json` 的 `packageManager` 钉住）。本项目已在 Node 22.22.3 / pnpm 12.30.1 上验证。安装使用 `pnpm-lock.yaml`；`.npmrc` 固定官方 npm registry，其余 pnpm 设置在 `pnpm-workspace.yaml`。安装时 pnpm 会提示 `@zxing/browser` 对 `@zxing/library` 的 peer 版本要求（`^0.22.0`）与钉住的 `0.21.3` 不一致，属既有状态，仅为警告。
 
 ```powershell
 cd D:\Project\unigate\frontend
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 浏览器打开 `http://localhost:5173`。开发服务器把 `/api` 代理到 `http://localhost:8080`，保留浏览器 Origin；后端需允许该开发 Origin，并在本地 HTTP 环境关闭 Secure Cookie。工作人员账号由后端配置，前端没有默认用户名、密码或内置演示名单。
 
 ```powershell
-npm run typecheck
-npm run test
-npm run test:coverage
-npm run build
+pnpm run typecheck
+pnpm run test
+pnpm run test:coverage
+pnpm run build
 ```
 
-`npm run build` 已包含类型检查；输出 `dist/`。生产部署使用同源 HTTPS、`/api` 转发与 SPA 路由 fallback；私密 API 响应不得缓存，不引入第三方分析脚本。Android 相机扫码通过 HTTPS/受信任安全上下文使用；普通局域网 HTTP 不能承诺相机权限。系统级 kiosk 锁定及方向锁定需要设备配置。
+`pnpm run build` 已包含类型检查；输出 `dist/`。生产部署使用同源 HTTPS、`/api` 转发与 SPA 路由 fallback；私密 API 响应不得缓存，不引入第三方分析脚本。Android 相机扫码通过 HTTPS/受信任安全上下文使用；普通局域网 HTTP 不能承诺相机权限。系统级 kiosk 锁定及方向锁定需要设备配置。
 
 ## 页面与业务操作
 
@@ -38,7 +38,7 @@ npm run build
 
 ## 合同、凭据与恢复
 
-`src/generated/contract.json` 和 `api-types.ts` 由 `npm run generate:contract` 生成。生成器读取项目正式 OpenAPI/PageSpec，保留源 SHA256、85 个操作和 33 个路由；运行时不用从磁盘外部加载设计文件。只改生成文件会在下次生成时被覆盖。
+`src/generated/contract.json` 和 `api-types.ts` 由 `pnpm run generate:contract` 生成。生成器读取项目正式 OpenAPI/PageSpec，保留源 SHA256、85 个操作和 33 个路由；运行时不用从磁盘外部加载设计文件。只改生成文件会在下次生成时被覆盖。
 
 身份 Cookie 均为后端 HttpOnly Cookie。前端在内存中分别保存匿名、工作人员、本组和设备 CSRF；匿名写与原报名查询使用原 `X-Client-Context-ID`。匿名上下文变化不会自动重发旧报名。刷新后本组写可使用 bootstrap CSRF，但仍需有效的本组/变更 Cookie；这是与后端约定的刷新恢复路径。
 
