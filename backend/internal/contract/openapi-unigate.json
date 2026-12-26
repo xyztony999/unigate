@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "UniGate Online API design draft",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "description": "ADR-042采用接口合同，ADR-043采用项目设计检查。v0.3补齐导入列元数据和清理范围结果，供字段级PageSpec引用；不是已运行服务。"
   },
   "servers": [
@@ -3383,7 +3383,7 @@
       "get": {
         "operationId": "BrandingGet",
         "summary": "公开品牌呈现读取",
-        "description": "免登录（匿名会话）读取站点名称/logo/favicon/门户宣传语；未配置项省略。v0.4.0 新增（ADR-049）。",
+        "description": "免登录（匿名会话）读取站点名称/logo/favicon/门户宣传语；未配置项省略。v0.4.0 新增（ADR-049）。v0.5.0 增加官网项目介绍开关 siteEnabled 与站点对外地址 publicUrl（ADR-050）。",
         "tags": [
           "public"
         ],
@@ -3394,7 +3394,8 @@
           "ANONYMOUS"
         ],
         "x-aa-submodules": [
-          "2.4.3.4"
+          "2.4.3.4",
+          "2.4.3.5"
         ],
         "x-idempotency": "safe query",
         "responses": {
@@ -3415,7 +3416,7 @@
       "post": {
         "operationId": "BrandingSave",
         "summary": "品牌呈现保存",
-        "description": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。",
+        "description": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。v0.5.0 增加官网项目介绍开关 siteEnabled 与站点对外地址 publicUrl（ADR-050）。",
         "tags": [
           "identity"
         ],
@@ -3426,7 +3427,8 @@
           "ADMIN"
         ],
         "x-aa-submodules": [
-          "2.4.3.4"
+          "2.4.3.4",
+          "2.4.3.5"
         ],
         "x-idempotency": "operationId 幂等；BRAND_VERSION_CONFLICT 需刷新重试",
         "parameters": [
@@ -3623,6 +3625,180 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/public/event/list": {
+      "post": {
+        "operationId": "PublicEventList",
+        "summary": "对外展示活动列表",
+        "description": "免登录分页读取对外展示的活动：只含已发布（READY）或检票中（CHECKIN_OPEN/CHECKIN_PAUSED）且开启「对外展示」的活动，按开始时间升序；不含名单与能力凭据，未开启对外展示的活动不出现、不泄漏其存在性。v0.5.0 新增（ADR-050）。",
+        "tags": [
+          "public"
+        ],
+        "security": [
+          {}
+        ],
+        "x-roles": [
+          "ANONYMOUS"
+        ],
+        "x-aa-submodules": [
+          "2.2.2.1",
+          "2.4.3.5"
+        ],
+        "x-idempotency": "safe query",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 4096,
+              "description": "高熵秘密，仅 TLS 受控请求/响应，禁止写普通日志、URL查询或导出。"
+            },
+            "description": "当前工作人员/设备/本组或匿名客户端的CSRF；另要求合法Origin。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicEventListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功；202仅受理任务/挑战，不等于核销或投递完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicEventListResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "不透明字符串标识，不是访问能力。"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "description": "涉及身份/名单/能力一律no-store"
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST / IDEMPOTENCY_PAYLOAD_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED / SESSION_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN / CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RESOURCE_NOT_FOUND / OPERATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT / CAPACITY_EXCEEDED / PARTY_REMAINING_EXCEEDED / EVENT_STATE_CONFLICT / PUBLIC_MUTATIONS_FROZEN / PREVIEW_STALE / SOURCE_CONFLICT / OPERATION_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "TOKEN_EXPIRED / ARTIFACT_EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "FIELD_VALIDATION_FAILED / TICKET_UNAVAILABLE / CREDENTIAL_INVALID / VERIFICATION_REQUIRED / DUPLICATE_REVIEW_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE / PROVIDER_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/public/registration/submit": {
@@ -16218,6 +16394,10 @@
             "minimum": 0,
             "maximum": 2147483647
           },
+          "publiclyListed": {
+            "type": "boolean",
+            "description": "对外展示：true 且活动处于已发布或检票中状态时出现在官网首页的开放报名列表；默认 false，活动仍凭链接直达。v0.5.0 新增（ADR-050）。"
+          },
           "status": {
             "$ref": "#/components/schemas/EventStatusValue"
           },
@@ -16239,6 +16419,7 @@
           "capacity",
           "allocatedCount",
           "status",
+          "publiclyListed",
           "version"
         ],
         "additionalProperties": false,
@@ -16509,6 +16690,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "siteEnabled": {
+            "type": "boolean",
+            "description": "官网项目介绍开关；省略视为关闭（与可选项全量替换语义一致）。v0.5.0 新增（ADR-050）。"
+          },
+          "publicUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "站点对外地址（含协议的源，不带路径、查询或片段）；省略、null 或空串表示未配置。v0.5.0 新增（ADR-050）。"
           }
         },
         "required": [
@@ -16542,6 +16733,16 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "siteEnabled": {
+            "type": "boolean",
+            "description": "官网项目介绍开关：true 时首页渲染完整官网（含项目介绍版块）；false 时只保留品牌门户（对外展示的活动、报名指引与登录）。帮助中心不受影响。v0.5.0 新增（ADR-050）。"
+          },
+          "publicUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "站点对外地址：含协议的源（如 https://unigate.example.com），不带路径、查询或片段；配置后报名链接、二维码、终端配对与找回入口等对外链接按它生成，未配置时取当前访问源。v0.5.0 新增（ADR-050）。"
+          },
           "version": {
             "type": "integer",
             "format": "int32",
@@ -16551,6 +16752,7 @@
         },
         "required": [
           "name",
+          "siteEnabled",
           "version"
         ],
         "additionalProperties": false,
@@ -16569,7 +16771,7 @@
             "maxLength": 300
           },
           "data": {
-            "$ref": "#/components/schemas/BrandingGetResponse"
+            "$ref": "#/components/schemas/BrandingView"
           },
           "requestId": {
             "type": "string",
@@ -16599,7 +16801,7 @@
             "maxLength": 300
           },
           "data": {
-            "$ref": "#/components/schemas/BrandingSaveResponse"
+            "$ref": "#/components/schemas/BrandingView"
           },
           "requestId": {
             "type": "string",
@@ -19851,6 +20053,10 @@
             "format": "int32",
             "minimum": 1,
             "maximum": 1000000
+          },
+          "publiclyListed": {
+            "type": "boolean",
+            "description": "对外展示开关；省略视为 false（默认关闭）。v0.5.0 新增（ADR-050）。"
           }
         },
         "required": [
@@ -19955,6 +20161,10 @@
             "format": "int32",
             "minimum": 1,
             "maximum": 1000000
+          },
+          "publiclyListed": {
+            "type": "boolean",
+            "description": "对外展示开关；省略视为 false（默认关闭）。v0.5.0 新增（ADR-050）。"
           }
         },
         "required": [
@@ -24483,6 +24693,157 @@
           "status"
         ],
         "additionalProperties": false
+      },
+      "PublicEventListRequest": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "description": "免登录分页读取对外展示的活动，按开始时间升序、同开始时间按 eventId 升序；只含已发布或检票中且开启对外展示的活动。v0.5.0 新增（ADR-050）。"
+      },
+      "PublicEventView": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "不透明字符串标识，不是访问能力。"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "venue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "带时区偏移的 RFC3339，服务端 UTC。"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "带时区偏移的 RFC3339，服务端 UTC。"
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "registrationAvailable": {
+            "type": "boolean",
+            "description": "当前是否开放报名（已发布且处于报名窗口内）。"
+          },
+          "registrationStartsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "带时区偏移的 RFC3339，服务端 UTC。"
+          },
+          "registrationEndsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "带时区偏移的 RFC3339，服务端 UTC。"
+          }
+        },
+        "required": [
+          "eventId",
+          "title",
+          "startsAt",
+          "endsAt",
+          "timeZone",
+          "registrationAvailable",
+          "registrationStartsAt",
+          "registrationEndsAt"
+        ],
+        "additionalProperties": false,
+        "description": "官网首页活动卡片：只含公开活动元数据与报名窗状态，不含名单、字段规则或任何能力凭据。v0.5.0 新增（ADR-050）。"
+      },
+      "PublicEventPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicEventView"
+            },
+            "maxItems": 100
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "additionalProperties": false,
+        "description": ""
+      },
+      "PublicEventListResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "OK"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 300
+          },
+          "data": {
+            "$ref": "#/components/schemas/PublicEventPage"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "不透明字符串标识，不是访问能力。"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data",
+          "requestId"
+        ],
+        "additionalProperties": false,
+        "description": ""
       }
     },
     "securitySchemes": {
@@ -24809,7 +25170,7 @@
       "status": 200,
       "upload": false,
       "summary": "创建活动草稿",
-      "notes": "标题/时间/时区/人数必填；结束不早于开始，创建者获本活动负责人授权，500是目标而非固定容量。"
+      "notes": "标题/时间/时区/人数必填；结束不早于开始，创建者获本活动负责人授权，500是目标而非固定容量。v0.5.0：可选 publiclyListed 对外展示，默认关闭（ADR-050）。"
     },
     {
       "name": "EventUpdate",
@@ -24829,7 +25190,7 @@
       "status": 200,
       "upload": false,
       "summary": "更新活动信息",
-      "notes": "仅DRAFT/READY，容量不能小于已占额；不静默改已批准组数据，版本不匹配409。"
+      "notes": "仅DRAFT/READY，容量不能小于已占额；不静默改已批准组数据，版本不匹配409。v0.5.0：可选 publiclyListed 对外展示，默认关闭（ADR-050）。"
     },
     {
       "name": "EventTransition",
@@ -26277,7 +26638,8 @@
       ],
       "auth": "ANON",
       "aa": [
-        "2.4.3.4"
+        "2.4.3.4",
+        "2.4.3.5"
       ],
       "request": "BrandingGetRequest",
       "response": "BrandingGetResponse",
@@ -26287,7 +26649,7 @@
       "status": 200,
       "upload": false,
       "summary": "公开品牌呈现读取",
-      "notes": "免登录（匿名会话）读取站点名称/logo/favicon/门户宣传语；未配置项省略。v0.4.0 新增（ADR-049）。"
+      "notes": "免登录（匿名会话）读取站点名称/logo/favicon/门户宣传语；未配置项省略。v0.4.0 新增（ADR-049）。v0.5.0：增加 siteEnabled、publicUrl（ADR-050）。"
     },
     {
       "name": "BrandingSave",
@@ -26297,7 +26659,8 @@
       ],
       "auth": "STAFF",
       "aa": [
-        "2.4.3.4"
+        "2.4.3.4",
+        "2.4.3.5"
       ],
       "request": "BrandingSaveRequest",
       "response": "BrandingSaveResponse",
@@ -26307,7 +26670,7 @@
       "status": 200,
       "upload": false,
       "summary": "品牌呈现保存",
-      "notes": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。"
+      "notes": "仅系统管理员；version 乐观锁（409 BRAND_VERSION_CONFLICT）；保存后公开端与管理端立即生效。v0.4.0 新增（ADR-049）。v0.5.0：增加 siteEnabled、publicUrl（ADR-050）。"
     },
     {
       "name": "BrandingUpload",
@@ -26348,6 +26711,27 @@
       "upload": false,
       "summary": "品牌图片匿名获取",
       "notes": "按文件名（32 位十六进制+扩展名）返回已上传图片二进制；仅限上传目录内文件。v0.4.1 新增（ADR-049）。"
+    },
+    {
+      "name": "PublicEventList",
+      "path": "/api/v1/public/event/list",
+      "roles": [
+        "ANONYMOUS"
+      ],
+      "auth": "ANON",
+      "aa": [
+        "2.2.2.1",
+        "2.4.3.5"
+      ],
+      "request": "PublicEventListRequest",
+      "response": "PublicEventListResponse",
+      "data": "PublicEventPage",
+      "method": "post",
+      "mutation": false,
+      "status": 200,
+      "upload": false,
+      "summary": "对外展示活动列表",
+      "notes": "免登录；只列已发布或检票中（READY/CHECKIN_OPEN/CHECKIN_PAUSED）且开启对外展示的活动，按开始时间升序；不含名单与能力凭据，未开启对外展示的活动不出现、不泄漏其存在性。v0.5.0 新增（ADR-050）。"
     }
   ],
   "x-enum-pool": {

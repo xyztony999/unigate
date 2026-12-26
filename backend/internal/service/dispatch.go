@@ -273,7 +273,7 @@ func (svc *Service) dispatchOp(ctx context.Context, sc *store.Scope, op string, 
 		"AccountList", "AccountCreate", "AccountUpdate",
 		"GrantEventOptions", "MyGrantList", "GrantList", "GrantSave", "GrantRevoke":
 		return svc.handleIdentity(ctx, sc, op, r, c, entry)
-	case "EventCreate", "EventList", "EventOptions", "PublicEvent", "EventDetail",
+	case "EventCreate", "EventList", "EventOptions", "PublicEvent", "PublicEventList", "EventDetail",
 		"EventUpdate", "EventTransition", "PolicyGet", "PolicyUpdate":
 		return svc.handleEvent(ctx, sc, op, r, c, entry)
 	case "SubmitRegistration", "PartyExchange", "MyParty", "MyCredential",

@@ -5,11 +5,12 @@ import (
 	"time"
 )
 
-// InsertEvent creates a DRAFT event.
-func (s *Store) InsertEvent(ctx context.Context, sc *Scope, id, title string, venue any, startsAt, endsAt time.Time, timeZone string, regStarts, regEnds time.Time, capacity any, policyJSON string, personalDue time.Time, createdBy string) error {
+// InsertEvent creates a DRAFT event. publiclyListed only decides whether the
+// site home page lists the event once published (ADR-050); it is not a capability.
+func (s *Store) InsertEvent(ctx context.Context, sc *Scope, id, title string, venue any, startsAt, endsAt time.Time, timeZone string, regStarts, regEnds time.Time, capacity any, publiclyListed bool, policyJSON string, personalDue time.Time, createdBy string) error {
 	_, err := s.Exec(ctx, sc,
-		"insert into ug_event(id,title,venue,starts_at,ends_at,time_zone,registration_starts_at,registration_ends_at,capacity,status,policy,personal_due_at,created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9,'DRAFT',$10::jsonb,$11,$12)",
-		id, title, venue, startsAt, endsAt, timeZone, regStarts, regEnds, capacity, policyJSON, personalDue, createdBy)
+		"insert into ug_event(id,title,venue,starts_at,ends_at,time_zone,registration_starts_at,registration_ends_at,capacity,publicly_listed,status,policy,personal_due_at,created_by) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'DRAFT',$11::jsonb,$12,$13)",
+		id, title, venue, startsAt, endsAt, timeZone, regStarts, regEnds, capacity, publiclyListed, policyJSON, personalDue, createdBy)
 	return err
 }
 
@@ -51,11 +52,20 @@ func (s *Store) ListEventsForAccount(ctx context.Context, sc *Scope, accountID, 
 		accountID, rolesJSON)
 }
 
-// UpdateEvent applies metadata edits and bumps version.
-func (s *Store) UpdateEvent(ctx context.Context, sc *Scope, title string, venue any, startsAt, endsAt time.Time, timeZone string, regStarts, regEnds time.Time, capacity any, personalDue time.Time, id string) error {
+// ListPublicEvents lists the events opted into the public site listing
+// (ADR-050): published or during check-in only, soonest first. Ended and
+// archived events drop out on their own.
+func (s *Store) ListPublicEvents(ctx context.Context, sc *Scope) ([]map[string]any, error) {
+	return s.Rows(ctx, sc,
+		"select * from ug_event where publicly_listed and status in ('READY','CHECKIN_OPEN','CHECKIN_PAUSED') and personal_due_at>now() order by starts_at,id")
+}
+
+// UpdateEvent applies metadata edits (full replace, publiclyListed included)
+// and bumps version.
+func (s *Store) UpdateEvent(ctx context.Context, sc *Scope, title string, venue any, startsAt, endsAt time.Time, timeZone string, regStarts, regEnds time.Time, capacity any, publiclyListed bool, personalDue time.Time, id string) error {
 	_, err := s.Exec(ctx, sc,
-		"update ug_event set title=$1,venue=$2,starts_at=$3,ends_at=$4,time_zone=$5,registration_starts_at=$6,registration_ends_at=$7,capacity=$8,personal_due_at=$9,version=version+1 where id=$10",
-		title, venue, startsAt, endsAt, timeZone, regStarts, regEnds, capacity, personalDue, id)
+		"update ug_event set title=$1,venue=$2,starts_at=$3,ends_at=$4,time_zone=$5,registration_starts_at=$6,registration_ends_at=$7,capacity=$8,publicly_listed=$9,personal_due_at=$10,version=version+1 where id=$11",
+		title, venue, startsAt, endsAt, timeZone, regStarts, regEnds, capacity, publiclyListed, personalDue, id)
 	return err
 }
 

@@ -2,9 +2,9 @@
 
 | 属性 | 值 |
 |---|---|
-| 版本 | v1.1 |
-| 日期 | 2026-12-09 |
-| 状态 | v1.0 ADR-044确认归档；v1.1 UX 动线重设计增量（登录守卫、公开门户、设置聚合、侧栏图标、动效）；v1.2 列表详情弹窗与状态中文显示层映射（应用壳）；v1.3 Material Design 3 视觉体系（Material 蓝主色替代品牌绿）；v1.4 选定即带出、v1.5 控件全量化与员工主页 /home，字段绑定冻结不变 |
+| 版本 | v1.9 |
+| 日期 | 2026-12-26 |
+| 状态 | v1.0 ADR-044确认归档；v1.1 UX 动线重设计增量（登录守卫、公开门户、设置聚合、侧栏图标、动效）；v1.2 列表详情弹窗与状态中文显示层映射（应用壳）；v1.3 Material Design 3 视觉体系（Material 蓝主色替代品牌绿）；v1.4 选定即带出、v1.5 控件全量化与员工主页 /home；v1.7—v1.8 品牌呈现；v1.9 官网与帮助中心（ADR-050，S05 / S06） |
 | App / 模块 | UniGate Web / unigate |
 | 输入 | API v0.4 / OpenAPI0.3.0（sha256=11bbf80b…冻结）；ADR-042/043/044；navigation-ia.md v1.0、PRD v1.1 §9 |
 | 类型 | 业务流程+来源集成+只读报表；页面使用本栈组件语义，不套用SCM引擎 |
@@ -274,6 +274,8 @@
 
 ## 公开门户（/，呈现路由）
 
+> v1.9 起本节内容并入 S05 官网首页：关闭「显示项目介绍」时的首页就是这里的两张入口卡。本节保留为 v1.1—v1.8 的历史依据。
+
 路由`/`；角色：ANONYMOUS（已登录工作人员不停留，守卫重定向角色默认落地）；布局：public_portal；FL：无新功能（既有公开入口的聚合落地页）。
 
 进入：无登录守卫；404 兜底到 `/`，按登录态分流（未登录落门户、已登录落默认工作台）。
@@ -296,6 +298,158 @@
 ### 页面状态与异常
 
 静态内容无加载态；跟随系统深浅色，手动选择优先。触控/无障碍同全局规则。
+
+## S05 官网首页
+
+路由`/`；角色：ANONYMOUS（已登录工作人员看到同一页面，页头「登录」位置换成「进入工作台」）；布局：public_site；FL：FL-A-005 官网与帮助中心。
+
+进入：无登录守卫；404 兜底到 `/`；任意页面点品牌区或页脚回首页。
+
+页面组织（v1.9，ADR-050）：两种模式由 BrandingGet 的 `siteEnabled` 决定，保存后下一次读取即生效。
+
+- 页头（两种模式都有）：品牌区（logo 或站点名称）+ 宣传语（有则显示）+ 导航。开启时导航项：项目介绍、开放报名的活动、帮助、工作人员登录（锚点跳到对应版块，帮助进 `/help`）；关闭时：开放报名的活动、帮助、工作人员登录。窄屏导航折叠成一个菜单按钮。已登录时「工作人员登录」显示为「进入工作台」（/home）。
+- 开启时版块依次：
+  1. 开场区：一句话说明 UniGate 是什么、给谁用；主操作「查看开放报名的活动」「查看帮助」，次操作「源码仓库」（新窗口）。
+  2. 项目介绍：几段短文加能力清单，只写已交付的能力（报名与审核、名单导入、检票与自助检票、统计与导出、站点与品牌设置）。
+  3. 自己部署：三步（准备域名与服务器、启动服务、登录并改密）加两个链接（帮助中心「部署与运维」分组、源码仓库）。
+  4. 开放报名的活动（见下）。
+  5. 帮助入口：四张卡（活动负责人 / 系统管理员 / 检票员 / 报名者），各进帮助中心对应分组的第一篇。
+- 关闭时版块依次：品牌名称与宣传语 → 开放报名的活动（有活动时）→ 两张入口卡，文案同原公开门户（工作人员登录→/login；活动报名说明卡）。
+- 开放报名的活动：读取 PublicEventList 第一页（100 条）；total 超过已显示条数时列表底部给「加载更多」。没有活动时整段不显示。卡片显示名称、时间（按活动时区显示日期与起止时间）、地点（有则显示）、报名状态标签；整卡是链接，进入 `/e/<eventId>/register`。
+- 报名状态标签（是否开放以服务端 `registrationAvailable` 为准）：开放中→「报名中」；未到 `registrationStartsAt`→「M月D日开始报名」；活动已开始未结束→「进行中」；其余（已过 `registrationEndsAt`）→「报名已截止」。标签用文字表达，不单靠颜色。
+- 页脚：站点名称 +「活动报名与入场服务」、帮助中心、源码仓库、开源许可。
+
+### 查询、表单与系统绑定
+
+| API字段 | 展示名称 | 类型 | 控件 | 必填 | 可见/来源规则 | 精确边界 |
+|---|---|---|---|---|---|---|
+| PublicEventList.page | 页号 | integer | system_binding | 否 | system；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "int32", "minimum": 1, "maximum": 2147483647, "default": 1} |
+| PublicEventList.pageSize | 每页条数 | integer | system_binding | 否 | system；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "int32", "minimum": 1, "maximum": 100, "default": 20} |
+
+### 列表列与详情输出
+
+| API data字段 | 名称 | 类型 | 展示组件 | 可见范围 |
+|---|---|---|---|---|
+| BrandingGet.name | 站点名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| BrandingGet.logoUrl | logo 地址 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| BrandingGet.tagline | 门户宣传语 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| BrandingGet.siteEnabled | 官网项目介绍 | boolean | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| BrandingGet.publicUrl | 站点对外地址 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].eventId | eventId | string | opaque_reference | memory_only；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].title | 活动名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].venue | 活动地点 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].startsAt | 开始时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].endsAt | 结束时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].timeZone | 时区 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].registrationAvailable | 开放报名 | boolean | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].registrationStartsAt | 报名开始时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| PublicEventList.items[].registrationEndsAt | 报名截止时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+
+活动卡片的字段：
+
+| 顺序 | API data.items字段 | 名称 | 显示 | 固定 |
+|---|---|---|---|---|
+| 1 | title | 活动名称 | 服务端允许且字段存在 | 否 |
+| 2 | startsAt | 开始时间 | 服务端允许且字段存在 | 否 |
+| 3 | venue | 活动地点 | 服务端允许且字段存在 | 否 |
+
+### 动作、权限与返回路径
+
+两个安全读取（BrandingGet、PublicEventList），无业务动作、不写任何数据。导航与卡片都是站内链接；「源码仓库」是外部链接，新窗口打开并标明。活动卡片的可报名与否由 P01 自己按 PublicEvent 判断，首页不替它下结论。
+
+### 页面状态与异常
+
+- initial/loading：静态版块与默认品牌先渲染，接口返回后补齐品牌与活动，不出现整页加载态。BrandingGet 读取失败时回退默认品牌「UniGate」，按开启模式渲染。
+- empty：PublicEventList 返回空列表时不显示活动版块，不出空状态文案。
+- rejected：PublicEventList 读取失败时活动版块位置显示一行「活动列表暂时无法加载」和「重试」按钮，其余版块不受影响。
+- forbidden/expired/unknown/submitting/success：本页无写操作，不适用。
+- 响应式：不窄于 1040px 时版块内容居中（最大宽 1120），600—1040px 两栏，窄于 600px 单列，页头导航折叠。
+- 触控/无障碍：header / nav / main / footer 地标；开场区标题为 H1，版块标题为 H2；卡片是单个链接且以活动名称为链接文字；提供「跳至正文」；对比度满足 WCAG AA；键盘可达。
+- 动效：仅页面淡入与锚点平滑滚动，reduced-motion 下取消。
+
+## S06 帮助中心
+
+路由`/help`、`/help/<slug>`（契约页路由 `/help/:pathMatch(.*)*`）；角色：ANONYMOUS；布局：help_center；FL：FL-A-005 官网与帮助中心。
+
+进入：无登录守卫；侧栏「个人」组「帮助」、官网导航与页脚进入；文档内链接与外部引用可深链到单篇。
+
+页面组织（v1.9）：三栏——左目录、中正文、右页内目录（正文的 H2、H3）。窄于 1040px 收起页内目录；窄于 760px 目录折叠为顶部按钮展开的面板。
+
+- 文档来源：仓库 `docs/help/` 下的 Markdown，按分组建文件夹；每篇 frontmatter 含 `title`、`order`，可带 `summary`。目录按文件夹分组，组内先按 order 再按 slug 排序。构建时由 `frontend/scripts/build_help.mjs` 编译成静态 HTML（标题、段落、有序与无序列表、表格、代码块、引用提示块），写入 `src/generated/help.json`，`dev` / `build` / `test` 之前自动生成，不入库。
+- `/help` 跳到目录第一篇；找不到 slug 时显示「没有这篇文档」和「返回帮助中心」按钮。
+- 关键词过滤：顶部输入框，匹配标题、摘要与正文（去掉 HTML 标签），输入即过滤左侧目录，不打断当前阅读；没有结果显示「没有匹配的文档」。
+- 正文底部给上一篇 / 下一篇（按目录顺序）；「复制页面地址」为本地动作，成功后就地提示「已复制」。
+- 文档内指向功能页的链接是站内路由，未登录时按登录守卫跳 `/login?redirect=` 并回原页。
+- 页头品牌区同 S05，读取 BrandingGet；不受「显示项目介绍」开关影响。
+
+分组与文档清单（38 篇）：
+
+| 分组 | slug | 标题 | 覆盖页面或内容 |
+|---|---|---|---|
+| 快速开始 | overview | UniGate 是什么 | 全部页面概览、四种使用角色、一场活动的完整流程 |
+| 快速开始 | first-event | 办第一场活动 | O01 活动列表与基本信息、O02 报名规则、O08 检票控制与终端、O09 工作人员检票、P01 活动报名 |
+| 快速开始 | roles | 角色与权限一览 | A01 账号与活动授权、O16 活动授权、S03 我的有效授权 |
+| 角色指南 | organizer | 活动负责人指南 | O01—O17 全部活动管理页 |
+| 角色指南 | admin | 系统管理员指南 | A01—A04 全部平台管理页 |
+| 角色指南 | checker | 检票员指南 | S04 领取检票终端、C01—C03 检票员页面 |
+| 角色指南 | participant | 报名者指南（含家长） | P01 活动报名、P02 我的报名与入场码、P03 找回本组入口、P04 自助检票 |
+| 角色指南 | reader | 校方只读人员指南 | S03 我的有效授权、R01 获权活动统计、R02 获准字段明细 |
+| 功能详解 | events | 活动列表与基本信息 | O01 |
+| 功能详解 | registration-rules | 报名规则 | O02 |
+| 功能详解 | parties | 报名组与凭证 | O03、O04 |
+| 功能详解 | reviews | 审核报名与增员 | O05 |
+| 功能详解 | imports | 名单导入（CSV / XLSX） | O07、O06 |
+| 功能详解 | integrations | 飞书与腾讯文档接入 | A02 平台连接、O06 平台来源与字段映射、A03 连接与任务状态 |
+| 功能详解 | registration-link | 报名链接、二维码与站点对外地址 | O01、P01、P03 |
+| 功能详解 | gate | 检票控制与终端配对 | O08、S04 |
+| 功能详解 | scan | 工作人员检票台 | O09、C01、C02、C03 |
+| 功能详解 | kiosk | 自助检票 kiosk | P04 |
+| 功能详解 | onsite | 现场补录与增员 | O10 |
+| 功能详解 | corrections | 误检更正与原核销记录 | O11 |
+| 功能详解 | statistics | 活动统计 | O12、R01 |
+| 功能详解 | exports | 导出与交付登记 | O13 |
+| 功能详解 | retention | 留存与清理 | O14 |
+| 功能详解 | jobs | 任务与通知 | O15、A03 |
+| 功能详解 | audit | 审计与待确认操作 | O17 |
+| 功能详解 | accounts | 账号与活动授权 | A01、O16 |
+| 功能详解 | site-branding | 站点与品牌设置 | A04、S05 官网首页 |
+| 功能详解 | account-settings | 设置、改密与我的授权 | S02 修改本人密码、S03 我的有效授权 |
+| 部署与运维 | self-host | 自己部署：最短路径 | 后端配置、前端静态托管、首次管理员 |
+| 部署与运维 | environment | 配置项一览 | 环境变量与 unigate.env |
+| 部署与运维 | nginx-https | Nginx 与 HTTPS | 反向代理、证书、上传上限 |
+| 部署与运维 | backup-restore | 备份、恢复与主密钥 | 数据库备份、密钥目录、恢复边界 |
+| 部署与运维 | upgrade | 升级与发版 | 发版流程、迁移自动应用、回滚 |
+| 部署与运维 | reset-admin | 重置管理员密码 | reset-admin.sh |
+| 常见问题 | faq-registration | 报名常见问题 | P01、P02、P03 |
+| 常见问题 | faq-checkin | 检票常见问题 | O08、O09、P04 |
+| 常见问题 | faq-errors | 常见提示与处理 | 409 / 422 / 未开放报名 / 结果待确认 |
+| 常见问题 | privacy | 隐私与数据说明 | 收集什么、保留多久、谁能看到 |
+
+### 查询、表单与系统绑定
+
+无请求字段；分页、过滤与目录全部是前端本地行为。
+
+### 列表列与详情输出
+
+| API data字段 | 名称 | 类型 | 展示组件 | 可见范围 |
+|---|---|---|---|---|
+| BrandingGet.name | 站点名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| BrandingGet.logoUrl | logo 地址 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| BrandingGet.tagline | 门户宣传语 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+
+### 动作、权限与返回路径
+
+一个安全读取（BrandingGet），无业务动作。文档内到功能页的链接沿用各页守卫；不替用户发起任何写操作。
+
+### 页面状态与异常
+
+- initial/loading：文档随前端产物发布，打开即有；只有品牌区需要等 BrandingGet。
+- empty：关键词过滤没有结果时目录显示「没有匹配的文档」；slug 不存在时正文区显示「没有这篇文档」。
+- rejected：BrandingGet 读取失败时回退默认品牌，不影响阅读。
+- forbidden/expired/unknown/submitting/success：不适用。
+- 响应式与无障碍：目录与页内目录是导航地标；文档标题从 H1 起、层级连续；代码块与表格可横向滚动；文字放大到 200% 不丢内容；键盘可达。
+- 动效：仅页面淡入与目录折叠，reduced-motion 下取消。
+
 
 ## 设置（/settings，呈现路由，绑定契约页 S02）
 
@@ -361,3 +515,4 @@
 | v1.6 | 2026-12-21 | Material 菜单式下拉 | 新增 M3Select 组件替代全部 6 处原生 select（侧栏当前活动/表单枚举与选项与时区/A01 选活动/P03 验证方式）：M3 菜单规范（surface 容器、4dp 圆角、状态层、选中项 secondaryContainer+勾选、键盘可达、向上翻转）。字段绑定与契约零变更。 |
 | v1.7 | 2026-12-21 | 品牌可定制呈现 | 品牌消费（ADR-049 契约 v0.4.0）：侧栏/公开门户/报名页品牌区读 BrandingGet（logo 或站名回退），浏览器标题/favicon 跟随，门户呈现宣传语；新增 A04 品牌设置页（页内表单+品牌区预览，/admin/branding）；侧栏 25 条目。P01 报名表单美化（浮动标签外描边字段、随行步进器、时间/地点 chip、告知与同意行整理）。字段绑定按 v0.4.0 新增。 |
 | v1.8 | 2026-12-21 | 品牌图片上传 | A04 品牌设置页 logo/favicon 改图片上传（选择文件即传、返回匿名地址回填并预览、可清除）；契约 v0.4.1（+BrandingUpload/BrandingAsset，89 操作）。其余呈现逻辑不变。 |
+| v1.9 | 2026-12-26 | 官网与帮助中心（ADR-050，契约 v0.5.0） | 新增 S05 官网首页（根路径 `/`，两种模式：BrandingGet 的 siteEnabled 控制「项目介绍」与「自己部署」版块；PublicEventList 列出开启「对外展示」的活动）与 S06 帮助中心（`/help/<slug>`，文档由仓库 docs/help 的 Markdown 构建时编译）；原公开门户并入 S05 的关闭形态；侧栏个人组增「帮助」。字段绑定按 v0.5.0 新增。 |

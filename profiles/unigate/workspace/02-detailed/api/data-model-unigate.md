@@ -1,6 +1,6 @@
 # UniGate 数据与事务设计
 
-版本v0.4；2026-11-11；ADR-047领域重划分：§1聚合归属按8上下文+平台内核更新，表结构与DDL不变（v0.3为2026-10-21 ADR-042采用API合同、ADR-043采用项目检查版本）。以下为未执行的设计DDL/SQL，不是数据库迁移或业务实现；PostgreSQL18为技术候选，无数据库验证结果。
+版本v2.2；2026-12-26；ADR-050 官网与帮助中心加列（见更新记录）。此前 v0.4（2026-11-11）ADR-047领域重划分：§1聚合归属按8上下文+平台内核更新，表结构与DDL不变（v0.3为2026-10-21 ADR-042采用API合同、ADR-043采用项目检查版本）。以下为未执行的设计DDL/SQL，不是数据库迁移或业务实现；PostgreSQL18为技术候选，无数据库验证结果。
 
 ## 1. 聚合与持久映射
 
@@ -46,6 +46,7 @@ starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL, time_zone varchar(
 registration_starts_at timestamptz NOT NULL, registration_ends_at timestamptz NOT NULL,
 capacity integer NOT NULL CHECK(capacity BETWEEN 1 AND 1000000),
 allocated_count integer NOT NULL DEFAULT 0 CHECK(allocated_count >= 0 AND allocated_count <= capacity),
+publicly_listed boolean NOT NULL DEFAULT false, -- 对外展示标记（v2.2，ADR-050）：非访问能力，只决定官网首页是否列出
 status varchar(30) NOT NULL CHECK(status IN ('DRAFT','READY','CHECKIN_OPEN','CHECKIN_PAUSED','ENDED','ARCHIVED')),
 policy jsonb NOT NULL, policy_version bigint NOT NULL DEFAULT 0,
 retention_days integer NOT NULL DEFAULT 30 CHECK(retention_days BETWEEN 1 AND 3650),
@@ -455,3 +456,4 @@ T-CLEANUP先锁Event并ARCHIVED/停写/失效会话与能力，记录独立delet
 | v0.2 | 2026-10-21 | 契约一致性 | 明确匿名公开上下文标记、稳定核销scope和本人授权读取；复用已有session/grant表，无新增表或已执行迁移。 |
 | v0.3 | 2026-10-21 | 项目依据归档 | 固定GATE作用域及稳定目标摘要；明确字段元数据、授权目标选择、原报名响应和清理范围映射，D3按ADR-043完成；未执行SQL。 |
 - v2.1，2026-12-21：ADR-049 品牌可定制：新增 ug_branding 单例表（迁移 0002_branding.sql，id 固定 00000000-0000-4000-8000-000000000001，name 必填/logo_url/favicon_url/tagline 可空/version 乐观锁），表 25→26；业务表零改动。
+- v2.2，2026-12-26：ADR-050 官网与帮助中心：ug_event 增加 publicly_listed（boolean NOT NULL DEFAULT false，对外展示标记，不是访问能力）；ug_branding 增加 site_enabled（boolean NOT NULL DEFAULT true，「显示项目介绍」开关）与 public_url（varchar(200) 可空，站点对外地址）。迁移 0003_site.sql 只加列，服务启动时自动应用；不新增表，表数仍 26。

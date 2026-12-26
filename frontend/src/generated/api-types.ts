@@ -66,7 +66,7 @@ export type CsrfView = { "csrfToken": string; "expiresAt": string; "clientContex
 export type SessionView = { "accountId": string; "username": string; "displayName": string; "roles": Array<RoleValue>; "csrfToken": string; "expiresAt": string; "mustChangePassword": boolean }
 export type AccountView = { "accountId": string; "username": string; "displayName": string; "enabled": boolean; "roles": Array<RoleValue>; "version": number }
 export type GrantView = { "grantId": string; "accountId": string; "eventId": string; "role": RoleValue; "allowedFields": Array<PartyFieldValue>; "allowedActions": Array<string>; "recipient"?: string; "purpose"?: string; "retentionNote"?: string; "expiresAt": string; "version": number; "accountDisplayName": string; "username": string }
-export type EventView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number; "allocatedCount": number; "status": EventStatusValue; "version": number }
+export type EventView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number; "allocatedCount": number; "publiclyListed": boolean; "status": EventStatusValue; "version": number }
 export type EventPolicy = { "fields": FieldRules; "approvalMode": ApprovalModeValue; "phoneVerificationEnabled": boolean; "selfEditEnabled": boolean; "selfCancelEnabled": boolean; "selfServiceEndsAt"?: string; "retentionDays": number; "version": number }
 export type EventPublicView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "fields": FieldRules; "approvalMode": ApprovalModeValue; "phoneVerificationEnabled": boolean; "registrationAvailable": boolean; "registrationStartsAt"?: string; "registrationEndsAt"?: string; "notice": string; "noticeVersion": string; "retentionDays": number }
 export type BrandingUploadRequest = { "operationId": string; "kind": "logo" | "favicon"; "file": string }
@@ -74,10 +74,10 @@ export type BrandingUploadResponse = { "code": string; "message": string; "data"
 export type BrandingAssetView = { "url": string }
 export type BrandingAssetRequest = { "file": string }
 export type BrandingGetRequest = {  }
-export type BrandingSaveRequest = { "operationId": string; "version": number; "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string }
-export type BrandingView = { "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string; "version": number }
-export type BrandingGetResponse = { "code": string; "message": string; "data": BrandingGetResponse; "requestId": string }
-export type BrandingSaveResponse = { "code": string; "message": string; "data": BrandingSaveResponse; "requestId": string }
+export type BrandingSaveRequest = { "operationId": string; "version": number; "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string; "siteEnabled"?: boolean; "publicUrl"?: string }
+export type BrandingView = { "name": string; "logoUrl"?: string; "faviconUrl"?: string; "tagline"?: string; "siteEnabled": boolean; "publicUrl"?: string; "version": number }
+export type BrandingGetResponse = { "code": string; "message": string; "data": BrandingView; "requestId": string }
+export type BrandingSaveResponse = { "code": string; "message": string; "data": BrandingView; "requestId": string }
 export type PartyView = { "partyId": string; "partyReference": string; "eventId": string; "fields": PartyInput; "requestedSize": number; "approvedSize": number; "pendingIncrease": number; "netAdmitted": number; "remainingCount": number; "status": PartyStatusValue; "progress": AdmissionProgressValue; "sourceType": SourceTypeValue; "version": number; "createdAt": string; "updatedAt": string; "hasAdmissionHistory": boolean }
 export type PartyAccessBundle = { "queryToken": string; "changeToken"?: string; "expiresAt": string }
 export type SubmissionView = { "party": PartyView; "access": PartyAccessBundle; "operationId": string; "replayed": boolean }
@@ -155,9 +155,9 @@ export type EventListRequest = { "page"?: number; "pageSize"?: number; "status"?
 export type EventListResponse = { "code": string; "message": string; "data": EventPage; "requestId": string }
 export type EventDetailRequest = { "eventId": string }
 export type EventDetailResponse = { "code": string; "message": string; "data": EventView; "requestId": string }
-export type EventCreateRequest = { "operationId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number }
+export type EventCreateRequest = { "operationId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number; "publiclyListed"?: boolean }
 export type EventCreateResponse = { "code": string; "message": string; "data": EventView; "requestId": string }
-export type EventUpdateRequest = { "operationId": string; "eventId": string; "version": number; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number }
+export type EventUpdateRequest = { "operationId": string; "eventId": string; "version": number; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationStartsAt": string; "registrationEndsAt": string; "capacity": number; "publiclyListed"?: boolean }
 export type EventUpdateResponse = { "code": string; "message": string; "data": EventView; "requestId": string }
 export type EventTransitionRequest = { "operationId": string; "eventId": string; "version": number; "action": EventActionCode; "reason"?: string }
 export type EventTransitionResponse = { "code": string; "message": string; "data": EventView; "requestId": string }
@@ -307,6 +307,10 @@ export type GrantEventOptionsResponse = { "code": string; "message": string; "da
 export type RegistrationResultRequest = { "eventId": string; "operationId": string }
 export type RegistrationResultResponse = { "code": string; "message": string; "data": SubmissionView; "requestId": string }
 export type SourceConnectionOption = { "connectionId": string; "displayName": string; "provider": ProviderValue; "accountKind": AccountKindValue; "status": ConnectionStatusValue }
+export type PublicEventListRequest = { "page"?: number; "pageSize"?: number }
+export type PublicEventView = { "eventId": string; "title": string; "venue"?: string; "startsAt": string; "endsAt": string; "timeZone": string; "registrationAvailable": boolean; "registrationStartsAt": string; "registrationEndsAt": string }
+export type PublicEventPage = { "items": Array<PublicEventView>; "total": number; "page": number; "pageSize": number }
+export type PublicEventListResponse = { "code": string; "message": string; "data": PublicEventPage; "requestId": string }
 export interface OperationMap {
   SessionBootstrap: { request: SessionBootstrapRequest; data: CsrfView }
   Login: { request: LoginRequest; data: SessionView }
@@ -397,4 +401,5 @@ export interface OperationMap {
   BrandingSave: { request: BrandingSaveRequest; data: BrandingView }
   BrandingUpload: { request: BrandingUploadRequest; data: BrandingAssetView }
   BrandingAsset: { request: BrandingAssetRequest; data: Empty }
+  PublicEventList: { request: PublicEventListRequest; data: PublicEventPage }
 }

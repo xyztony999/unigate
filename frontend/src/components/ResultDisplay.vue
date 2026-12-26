@@ -12,7 +12,7 @@ const keys=computed(()=>{
 })
 const detailKeys=computed(()=>Object.keys(props.value||{}).filter(k=>!internalField(k)&&!['items','availableColumns','availableConnections'].includes(k)))
 function rowId(row:Obj){return row.rowId||row.partyId||row.eventId||row.accountId||row.recordId||row.jobId}
-function cell(row:Obj,key:string){const value=readPath(row,key);if(/Id$/.test(key)&&value)return props.references?.[value]||row.title||row.partyReference||row.displayName||'相关记录';return display(value)}
+function cell(row:Obj,key:string){const value=readPath(row,key);if(typeof value==='boolean')return value?'是':'否';if(/Id$/.test(key)&&value)return props.references?.[value]||row.title||row.partyReference||row.displayName||'相关记录';return display(value)}
 </script>
 <template>
  <div v-if="value===undefined||value===null" class="empty">暂无记录，刷新后可重新获取。</div>

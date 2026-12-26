@@ -1,6 +1,6 @@
 {
-  "sourcePath": "C:\\Users\\zhang\\.zcode\\cli\\plugins\\cache\\ai-project-engine-market\\ai-project-engine\\1.2.1\\payload\\skills\\validation\\SKILL.md",
-  "sourceSha256": "aae79cd9e764b3e681b1c048b500710bf01ff2af4bd1e804f7138cdb38726a57",
+  "sourcePath": "C:\\Users\\zhang\\.zcode\\cli\\plugins\\cache\\ai-project-engine-market\\ai-project-engine\\1.2612.3.2\\payload\\skills\\validation\\SKILL.md",
+  "sourceSha256": "2697c34ed914b1c1bd64b46d6c87500bde06cdf56cfb8b296872a2ae88aaca3f",
   "knownRows": [
     {
       "id": "CH1-001",
@@ -208,7 +208,7 @@
     },
     {
       "id": "CH4-014",
-      "requirement": "冗余字段逐对象完成8组标准字段检查"
+      "requirement": "冗余字段逐对象完成标准字段组检查"
     },
     {
       "id": "CH4-015",
@@ -216,19 +216,19 @@
     },
     {
       "id": "CH4-016a",
-      "requirement": "合作方冗余：partner_id+partner_code+partner_name成组"
+      "requirement": "关联主体冗余成组：{xxx}_id+{xxx}_code+{xxx}_name 同时冗余（如作者：author_id+author_code+author_name）"
     },
     {
       "id": "CH4-016b",
-      "requirement": "物料冗余：10字段成组"
+      "requirement": "展示字段冗余成组：引用方的展示用字段整组冗余，不单抄一个"
     },
     {
       "id": "CH4-016c",
-      "requirement": "币种冗余：currency_id+currency_code+currency_name+exchange_rate成组"
+      "requirement": "带换算的冗余成组：{xxx}_id+{xxx}_code+{xxx}_name+{xxx}_rate 同时冗余"
     },
     {
       "id": "CH4-016d",
-      "requirement": "公司冗余：company_id+company_code+company_name成组"
+      "requirement": "归属方冗余成组：{owner}_id+{owner}_code+{owner}_name 同时冗余"
     },
     {
       "id": "CH4-016e",
@@ -236,7 +236,7 @@
     },
     {
       "id": "CH4-016f",
-      "requirement": "上游单据冗余：{source}_id必须冗余"
+      "requirement": "上游记录冗余：{source}_id必须冗余"
     },
     {
       "id": "CH4-017",

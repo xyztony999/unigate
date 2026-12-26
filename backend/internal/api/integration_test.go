@@ -181,7 +181,7 @@ func (e *itEnv) reset(t *testing.T) {
 	// Branding singleton survives truncation like the migration bookkeeping;
 	// reset it to deployment defaults so branding tests stay deterministic.
 	if _, err := e.s.Exec(ctx, nil,
-		"insert into ug_branding(id,name) values('00000000-0000-4000-8000-000000000001','UniGate') on conflict (id) do update set name='UniGate',logo_url=null,favicon_url=null,tagline=null,version=0"); err != nil {
+		"insert into ug_branding(id,name) values('00000000-0000-4000-8000-000000000001','UniGate') on conflict (id) do update set name='UniGate',logo_url=null,favicon_url=null,tagline=null,site_enabled=true,public_url=null,version=0"); err != nil {
 		t.Fatalf("reset branding defaults: %v", err)
 	}
 	hash, err := e.svc.Passwords.Encode(itAdminPassword)

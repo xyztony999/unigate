@@ -2,9 +2,9 @@
   "scope": "D4-project-mechanical-document-checks",
   "basis": "ADR-043",
   "version": "1.0",
-  "pageCount": 34,
-  "operationCount": 89,
-  "fieldBindingCount": 2271,
+  "pageCount": 36,
+  "operationCount": 90,
+  "fieldBindingCount": 2300,
   "passed": 26,
   "failed": 0,
   "checks": [
@@ -16,7 +16,7 @@
     {
       "name": "page-routes",
       "status": "PASS",
-      "evidence": "34 unique page IDs and routes (v0.4.0 增 A04 品牌设置)"
+      "evidence": "36 unique page IDs and routes (v0.5.0 ADR-050 增 S05 官网首页 / S06 帮助中心)"
     },
     {
       "name": "role-groups",
@@ -26,7 +26,7 @@
     {
       "name": "operation-coverage",
       "status": "PASS",
-      "evidence": "all 89 API operations mapped; OAuth callback protocol-only"
+      "evidence": "all 90 API operations mapped; OAuth callback protocol-only"
     },
     {
       "name": "action-contracts",
@@ -46,7 +46,7 @@
     {
       "name": "field-paths",
       "status": "PASS",
-      "evidence": "2271 request/response bindings resolve in source schemas"
+      "evidence": "2300 request/response bindings resolve in source schemas"
     },
     {
       "name": "field-types",
@@ -76,7 +76,7 @@
     {
       "name": "fl-page-coverage",
       "status": "PASS",
-      "evidence": "all 44 confirmed functions map to at least one page (v0.4.0 ADR-049)"
+      "evidence": "all 45 confirmed functions map to at least one page (v0.5.0 ADR-050 官网与帮助中心)"
     },
     {
       "name": "entry-exit-accessibility",
@@ -143,8 +143,8 @@
   "confirmationDecision": "ADR-044",
   "gate1EvaluatedByThisTool": false,
   "originalFxChecklistPassed": false,
-  "apiSha256": "98f696eadd51c928b472eac7e99e3ab482d4019dfc93c428de52321741c4bd02",
-  "pageContractSha256": "3130d60314b9460c8934a590d73f51066bd948f8866fe1ecec0c8cf2916a30bb",
+  "apiSha256": "fe9d46c6e25fc03f7ea485eeeddf1980fe527ce3ffb0acf2d1bf62287e633161",
+  "pageContractSha256": "1fe4304127e20c49db1efe45162768b37cc2aab3c42a650c94aa834431dd418e",
   "limitations": [
     "Documents only, not HTTP/Vue/device tests",
     "Gate 1 is assessed independently",

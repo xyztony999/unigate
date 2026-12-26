@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "status": "confirmed",
-  "apiVersion": "0.4.1",
+  "apiVersion": "0.5.0",
   "basis": "ADR-043",
   "module": "unigate",
   "app": "UniGate Web",
@@ -6198,7 +6198,7 @@
       "fl": [
         "FL-O-008"
       ],
-      "notes": "列表进入活动；新增/编辑同基本信息表单，保存不自动发布。",
+      "notes": "列表进入活动；新增/编辑同基本信息表单，保存不自动发布。 v0.5.0（ADR-050）：活动创建与更新增加「对外展示」开关，列表增加对应列。",
       "requestFields": [
         {
           "path": "page",
@@ -6312,6 +6312,19 @@
           },
           "visibility": "input",
           "component": "text_input",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "publiclyListed",
+          "type": "boolean",
+          "required": false,
+          "operation": "EventCreate",
+          "direction": "request",
+          "label": "对外展示",
+          "source": "EventCreateRequest.publiclyListed",
+          "limits": {},
+          "visibility": "input",
+          "component": "switch",
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         },
         {
@@ -6502,6 +6515,19 @@
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         },
         {
+          "path": "publiclyListed",
+          "type": "boolean",
+          "required": false,
+          "operation": "EventUpdate",
+          "direction": "request",
+          "label": "对外展示",
+          "source": "EventUpdateRequest.publiclyListed",
+          "limits": {},
+          "visibility": "input",
+          "component": "switch",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
           "path": "startsAt",
           "type": "string",
           "required": true,
@@ -6655,6 +6681,19 @@
             "minLength": 1,
             "maxLength": 300
           },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].publiclyListed",
+          "type": "boolean",
+          "required": true,
+          "operation": "EventList",
+          "direction": "response",
+          "label": "对外展示",
+          "source": "EventPage.items[].publiclyListed",
+          "limits": {},
           "visibility": "authorized_readonly",
           "component": "readonly_value",
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
@@ -6900,6 +6939,19 @@
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         },
         {
+          "path": "publiclyListed",
+          "type": "boolean",
+          "required": true,
+          "operation": "EventCreate",
+          "direction": "response",
+          "label": "对外展示",
+          "source": "EventView.publiclyListed",
+          "limits": {},
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
           "path": "startsAt",
           "type": "string",
           "required": true,
@@ -7089,6 +7141,19 @@
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         },
         {
+          "path": "publiclyListed",
+          "type": "boolean",
+          "required": true,
+          "operation": "EventDetail",
+          "direction": "response",
+          "label": "对外展示",
+          "source": "EventView.publiclyListed",
+          "limits": {},
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
           "path": "startsAt",
           "type": "string",
           "required": true,
@@ -7273,6 +7338,19 @@
             "minLength": 1,
             "maxLength": 300
           },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "publiclyListed",
+          "type": "boolean",
+          "required": true,
+          "operation": "EventUpdate",
+          "direction": "response",
+          "label": "对外展示",
+          "source": "EventView.publiclyListed",
+          "limits": {},
           "visibility": "authorized_readonly",
           "component": "readonly_value",
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
@@ -7764,6 +7842,14 @@
           "path": "status",
           "label": "状态",
           "order": 6,
+          "visible": "服务端允许且字段存在",
+          "fixed": null
+        },
+        {
+          "operation": "EventList",
+          "path": "publiclyListed",
+          "label": "对外展示",
+          "order": 7,
           "visible": "服务端允许且字段存在",
           "fixed": null
         }
@@ -40774,7 +40860,7 @@
     {
       "id": "A04",
       "group": "admin",
-      "title": "品牌设置",
+      "title": "站点与品牌",
       "route": "/admin/branding",
       "roles": [
         "ADMIN"
@@ -40788,9 +40874,10 @@
       ],
       "primary": "BrandingGet",
       "fl": [
-        "FL-A-004"
+        "FL-A-004",
+        "FL-A-005"
       ],
-      "notes": "ADR-049 品牌可定制：页内表单（settings_form 页不做查询弹窗），保存后公开端与管理端立即生效；未配置回退默认「UniGate」。域名绑定走部署配置多域名白名单。",
+      "notes": "ADR-049 品牌可定制：页内表单（settings_form 页不做查询弹窗），保存后公开端与管理端立即生效；未配置回退默认「UniGate」。域名绑定走部署配置多域名白名单。v0.5.0（ADR-050）更名「站点与品牌」：增加官网项目介绍开关与站点对外地址；对外地址配置后报名链接、二维码、终端配对与找回入口按它生成。",
       "requestFields": [
         {
           "path": "operationId",
@@ -40880,6 +40967,35 @@
           "direction": "request",
           "label": "门户宣传语",
           "source": "BrandingSaveRequest.tagline",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "input",
+          "component": "text_input",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "siteEnabled",
+          "type": "boolean",
+          "required": false,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "官网项目介绍",
+          "source": "BrandingSaveRequest.siteEnabled",
+          "limits": {},
+          "visibility": "input",
+          "component": "switch",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "publicUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingSave",
+          "direction": "request",
+          "label": "站点对外地址",
+          "source": "BrandingSaveRequest.publicUrl",
           "limits": {
             "minLength": 1,
             "maxLength": 200
@@ -41017,6 +41133,35 @@
           "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
         },
         {
+          "path": "siteEnabled",
+          "type": "boolean",
+          "required": true,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "官网项目介绍",
+          "source": "BrandingView.siteEnabled",
+          "limits": {},
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "publicUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "站点对外地址",
+          "source": "BrandingView.publicUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
           "path": "version",
           "type": "integer",
           "required": true,
@@ -41120,6 +41265,468 @@
       "entry": "同源HTTPS；系统管理员会话；深链重新鉴权，不凭客户端路由授权限",
       "exit": "返回平台管理组或主页；脏表单提示放弃",
       "accessibility": "触控目标至少48 CSS px、错误关联字段、键盘可操作、品牌区预览有文字替代"
+    },
+    {
+      "id": "S05",
+      "group": "shared",
+      "title": "官网首页",
+      "route": "/",
+      "roles": [
+        "ANONYMOUS"
+      ],
+      "layout": "public_site",
+      "operations": [
+        "BrandingGet",
+        "PublicEventList"
+      ],
+      "primary": "PublicEventList",
+      "fl": [
+        "FL-A-005"
+      ],
+      "notes": "ADR-050 官网与帮助中心（契约 v0.5.0）。根路径 /，匿名访问。siteEnabled=true 渲染完整官网：品牌区、项目介绍、开放报名的活动、帮助入口与工作人员登录；false 时收起项目介绍，保留品牌门户（活动、报名指引与登录）。对外展示的活动来自 PublicEventList，活动卡片进入 P01 报名页。页面随前端构建发布，不做服务端渲染。",
+      "requestFields": [
+        {
+          "path": "page",
+          "type": "integer",
+          "required": false,
+          "operation": "PublicEventList",
+          "direction": "request",
+          "label": "页号",
+          "source": "PublicEventListRequest.page",
+          "limits": {
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "default": 1
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "pageSize",
+          "type": "integer",
+          "required": false,
+          "operation": "PublicEventList",
+          "direction": "request",
+          "label": "每页条数",
+          "source": "PublicEventListRequest.pageSize",
+          "limits": {
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "visibility": "system",
+          "component": "system_binding",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        }
+      ],
+      "responseFields": [
+        {
+          "path": "name",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "站点名称",
+          "source": "BrandingView.name",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "logoUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "logo 地址",
+          "source": "BrandingView.logoUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "tagline",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "门户宣传语",
+          "source": "BrandingView.tagline",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "siteEnabled",
+          "type": "boolean",
+          "required": true,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "官网项目介绍",
+          "source": "BrandingView.siteEnabled",
+          "limits": {},
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "publicUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "站点对外地址",
+          "source": "BrandingView.publicUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].eventId",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "eventId",
+          "source": "PublicEventPage.items[].eventId",
+          "limits": {
+            "format": "uuid"
+          },
+          "visibility": "memory_only",
+          "component": "opaque_reference",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].title",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "活动名称",
+          "source": "PublicEventPage.items[].title",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].venue",
+          "type": "string",
+          "required": false,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "活动地点",
+          "source": "PublicEventPage.items[].venue",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].startsAt",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "开始时间",
+          "source": "PublicEventPage.items[].startsAt",
+          "limits": {
+            "format": "date-time"
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].endsAt",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "结束时间",
+          "source": "PublicEventPage.items[].endsAt",
+          "limits": {
+            "format": "date-time"
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].timeZone",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "时区",
+          "source": "PublicEventPage.items[].timeZone",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].registrationAvailable",
+          "type": "boolean",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "开放报名",
+          "source": "PublicEventPage.items[].registrationAvailable",
+          "limits": {},
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].registrationStartsAt",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "报名开始时间",
+          "source": "PublicEventPage.items[].registrationStartsAt",
+          "limits": {
+            "format": "date-time"
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "items[].registrationEndsAt",
+          "type": "string",
+          "required": true,
+          "operation": "PublicEventList",
+          "direction": "response",
+          "label": "报名截止时间",
+          "source": "PublicEventPage.items[].registrationEndsAt",
+          "limits": {
+            "format": "date-time"
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "BrandingGet",
+          "label": "公开品牌呈现读取",
+          "method": "GET",
+          "path": "/api/v1/public/branding/detail",
+          "auth": "ANON",
+          "roles": [
+            "ANONYMOUS"
+          ],
+          "mutation": false,
+          "requiredContext": "ANON",
+          "guard": "免登录；返回站点名称、logo、favicon、宣传语、官网项目介绍开关与站点对外地址；未配置项为空。",
+          "visibleWhen": "页面加载即读取；读取失败回退默认品牌并继续渲染",
+          "confirmation": "安全读取；仅当前权限范围",
+          "success": "读取/提交真实服务器结果后更新",
+          "failure": "400/401请求或身份异常；500/503内部未知，安全读取可重试"
+        },
+        {
+          "operation": "PublicEventList",
+          "label": "对外展示活动列表",
+          "method": "POST",
+          "path": "/api/v1/public/event/list",
+          "auth": "ANON",
+          "roles": [
+            "ANONYMOUS"
+          ],
+          "mutation": false,
+          "requiredContext": "ANON",
+          "guard": "免登录；只列已发布或检票中（READY/CHECKIN_OPEN/CHECKIN_PAUSED）且开启对外展示的活动，按开始时间升序；不含名单与能力凭据，未开启对外展示的活动不出现、不泄漏其存在性。v0.5.0 新增（ADR-050）。",
+          "visibleWhen": "页面加载即读取；官网开关两种模式下均展示；空列表时不显示活动版块",
+          "confirmation": "安全读取；仅当前权限范围",
+          "success": "读取/提交真实服务器结果后更新",
+          "failure": "400/401请求或身份异常；500/503内部未知，安全读取可重试"
+        }
+      ],
+      "columns": [
+        {
+          "operation": "PublicEventList",
+          "path": "title",
+          "label": "活动名称",
+          "order": 1,
+          "visible": "服务端允许且字段存在",
+          "fixed": null
+        },
+        {
+          "operation": "PublicEventList",
+          "path": "startsAt",
+          "label": "开始时间",
+          "order": 2,
+          "visible": "服务端允许且字段存在",
+          "fixed": null
+        },
+        {
+          "operation": "PublicEventList",
+          "path": "venue",
+          "label": "活动地点",
+          "order": 3,
+          "visible": "服务端允许且字段存在",
+          "fixed": null
+        }
+      ],
+      "states": [
+        "initial",
+        "loading",
+        "empty",
+        "ready",
+        "submitting",
+        "success",
+        "rejected",
+        "unknown",
+        "forbidden",
+        "expired"
+      ],
+      "entry": "同源HTTPS；匿名访问无需登录；任意页面的品牌区与页脚可回到首页",
+      "exit": "活动卡片进入 /e/:eventId/register；导航进入帮助中心（/help）或工作人员登录（/login）；本页不写任何业务数据",
+      "accessibility": "语义化地标与标题层级、提供跳至正文链接、键盘可操作、活动卡片是带文字名称的单个链接、文字与图标共同表达状态、对比度满足WCAG AA、动效遵循reduced-motion",
+      "localActions": [
+        "窄屏展开/收起导航",
+        "切换深浅主题"
+      ]
+    },
+    {
+      "id": "S06",
+      "group": "shared",
+      "title": "帮助中心",
+      "route": "/help/:pathMatch(.*)*",
+      "roles": [
+        "ANONYMOUS"
+      ],
+      "layout": "help_center",
+      "operations": [
+        "BrandingGet"
+      ],
+      "primary": "BrandingGet",
+      "fl": [
+        "FL-A-005"
+      ],
+      "notes": "ADR-050 帮助中心（契约 v0.5.0）。文档源为仓库 docs/help 下的 Markdown，构建时编译为静态 HTML 随前端发布；匿名可读，不受官网开关影响。目录、页内目录与关键词过滤全部在前端完成，不请求服务端。文档中的页面与操作名称须与各页 PageSpec 标题一致。",
+      "requestFields": [],
+      "responseFields": [
+        {
+          "path": "name",
+          "type": "string",
+          "required": true,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "站点名称",
+          "source": "BrandingView.name",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "logoUrl",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "logo 地址",
+          "source": "BrandingView.logoUrl",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        },
+        {
+          "path": "tagline",
+          "type": "string",
+          "required": false,
+          "operation": "BrandingGet",
+          "direction": "response",
+          "label": "门户宣传语",
+          "source": "BrandingView.tagline",
+          "limits": {
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "visibility": "authorized_readonly",
+          "component": "readonly_value",
+          "condition": "接口角色/作用域/状态守卫成立；省略值不转为空字符串或null"
+        }
+      ],
+      "actions": [
+        {
+          "operation": "BrandingGet",
+          "label": "公开品牌呈现读取",
+          "method": "GET",
+          "path": "/api/v1/public/branding/detail",
+          "auth": "ANON",
+          "roles": [
+            "ANONYMOUS"
+          ],
+          "mutation": false,
+          "requiredContext": "ANON",
+          "guard": "免登录；返回站点名称、logo 与宣传语，供页头品牌区使用；未配置项为空。",
+          "visibleWhen": "页面加载即读取；读取失败回退默认品牌并继续渲染",
+          "confirmation": "安全读取；仅当前权限范围",
+          "success": "读取/提交真实服务器结果后更新",
+          "failure": "400/401请求或身份异常；500/503内部未知，安全读取可重试"
+        }
+      ],
+      "columns": [],
+      "states": [
+        "initial",
+        "loading",
+        "empty",
+        "ready",
+        "submitting",
+        "success",
+        "rejected",
+        "unknown",
+        "forbidden",
+        "expired"
+      ],
+      "entry": "同源HTTPS；匿名访问无需登录；侧栏「帮助」、官网导航与页脚进入；支持深链到单篇",
+      "exit": "返回首页或来源页面；文档内链接跳到其他文档或对应功能页；本页不写任何业务数据",
+      "accessibility": "目录与页内目录为导航地标、标题层级正确、键盘可操作、代码与表格可横向滚动、文字可缩放至200%不丢失内容",
+      "localActions": [
+        "展开/收起目录",
+        "关键词过滤",
+        "复制页面地址"
+      ]
     }
   ],
   "protocolOnly": [

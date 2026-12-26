@@ -19,9 +19,9 @@ describe('业务表单与名单呈现',()=>{
   const wrapper=mount(ResultDisplay,{props:{value:{partyId:'private-id',name:'测试家长',csrfToken:'csrf-secret',ticketToken:'ticket-secret',phoneVerificationProof:'proof-secret'}}})
   expect(wrapper.text()).toContain('测试家长');expect(wrapper.text()).not.toMatch(/csrf-secret|ticket-secret|proof-secret|private-id/)
  })
- it('所有确认页面路由唯一，85操作对应原合同且请求引用可解析',()=>{
-  expect(contract.pages).toHaveLength(34);expect(new Set(contract.pages.map(p=>p.route)).size).toBe(34)
-  expect(contract.operations).toHaveLength(89)
+ it('所有确认页面路由唯一，90操作对应原合同且请求引用可解析',()=>{
+  expect(contract.pages).toHaveLength(36);expect(new Set(contract.pages.map(p=>p.route)).size).toBe(36)
+  expect(contract.operations).toHaveLength(90)
   for(const op of contract.operations){expect(contract.schemas[op.request]).toBeDefined();for(const field of Object.values(contract.schemas[op.request].properties||{}))expect(schema(field as any)).toBeDefined()}
  })
  it('账号创建使用工作人员角色多选、密码控件和整数容量控件，不包含参与者账号',async()=>{

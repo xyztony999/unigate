@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -11,7 +12,8 @@ import (
 	"unigate/backend/internal/store"
 )
 
-// handleBrand routes the branding operations (ADR-049, contract v0.4.0):
+// handleBrand routes the branding operations (ADR-049, contract v0.4.0;
+// ADR-050 adds the site switch and public origin):
 // BrandingGet is a public anonymous read; BrandingSave is admin-only with an
 // optimistic version. Branding carries no event-scoped business data.
 func (svc *Service) handleBrand(ctx context.Context, sc *store.Scope, op string, r map[string]any, c *Req, entry string) (any, error) {
@@ -86,11 +88,21 @@ func (svc *Service) handleBrand(ctx context.Context, sc *store.Scope, op string,
 		if err := store.Version(b, r["version"]); err != nil {
 			return nil, err
 		}
+		siteOn, err := siteFlag(r["siteEnabled"])
+		if err != nil {
+			return nil, err
+		}
+		publicURL, err := publicOrigin(r["publicUrl"])
+		if err != nil {
+			return nil, err
+		}
 		row, err := svc.S.SaveBranding(ctx, sc,
 			store.StrOrEmpty(r["name"]),
 			store.StrOrEmpty(r["logoUrl"]),
 			store.StrOrEmpty(r["faviconUrl"]),
 			store.StrOrEmpty(r["tagline"]),
+			siteOn,
+			publicURL,
 			b["version"])
 		if err != nil {
 			return nil, err
@@ -98,6 +110,35 @@ func (svc *Service) handleBrand(ctx context.Context, sc *store.Scope, op string,
 		return svc.brandingView(row), nil
 	}
 	return nil, errcode.New(404, "RESOURCE_NOT_FOUND", "未找到接口")
+}
+
+// siteFlag reads the optional "show project introduction" switch (ADR-050).
+// The save is a full replace like the other optionals, so an absent flag is off.
+func siteFlag(v any) (bool, error) {
+	if v == nil {
+		return false, nil
+	}
+	on, ok := v.(bool)
+	if !ok {
+		return false, errcode.New(422, "VALIDATION_FAILED", "官网开关格式不正确")
+	}
+	return on, nil
+}
+
+// publicOrigin validates the optional public origin (ADR-050): an absolute
+// http(s) origin with no path, query, fragment or userinfo. A trailing slash is
+// dropped so clients can append "/e/..." directly; empty means not configured.
+func publicOrigin(v any) (string, error) {
+	raw := strings.TrimSpace(store.StrOrEmpty(v))
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil ||
+		(u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.ForceQuery || strings.ContainsAny(raw, "?#") {
+		return "", errcode.New(422, "VALIDATION_FAILED", "站点对外地址需为含协议的源，例如 https://unigate.example.com，不带路径")
+	}
+	return strings.TrimSuffix(raw, "/"), nil
 }
 
 // brandingView builds the BrandingView payload. Optional fields keep their
@@ -110,6 +151,8 @@ func (svc *Service) brandingView(b map[string]any) map[string]any {
 		"logoUrl", b["logo_url"],
 		"faviconUrl", b["favicon_url"],
 		"tagline", b["tagline"],
+		"siteEnabled", flagOf(b["site_enabled"]),
+		"publicUrl", b["public_url"],
 		"version", b["version"],
 	)
 }

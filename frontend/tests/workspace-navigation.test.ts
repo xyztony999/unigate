@@ -59,29 +59,46 @@ describe('已知成功后的工作区导航',()=>{
   const originalId=getPending()!.operationId;await wrapper.findAll('button').find(b=>b.text()==='重试原操作')!.trigger('click');await flushPromises()
   finish(new Response(JSON.stringify({code:'AUTH_REQUIRED',message:'请重新登录'}),{status:401}));await flushPromises();expect(getPending()?.operationId).toBe(originalId);expect(wrapper.text()).toContain('结果待确认');wrapper.unmount()
  })
- it('品牌设置页内编辑：读取预填并保存（ADR-049）',async()=>{
+ it('站点与品牌页内编辑：读取预填并保存（ADR-049 / ADR-050）',async()=>{
   let saved:Record<string,unknown>|undefined
   vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
    if(url===operations.SessionBootstrap.path)return ok({csrfToken:'anon-csrf',clientContextId:'ctx',expiresAt:'2026-12-01T00:00:00Z'})
-   if(url.startsWith(operations.BrandingGet.path))return ok({name:'UniGate',logoUrl:null,faviconUrl:null,tagline:null,version:0})
+   if(url.startsWith(operations.BrandingGet.path))return ok({name:'UniGate',logoUrl:null,faviconUrl:null,tagline:null,siteEnabled:true,version:0})
    if(url===operations.BrandingSave.path){saved=JSON.parse(String(init?.body||'{}'));return ok({name:'城东大学',version:1})}
    if(url===operations.BrandingUpload.path)return ok({url:'/api/v1/public/branding/asset?file=abc.png'})
    throw new Error('unexpected request '+url)
   }))
   const{wrapper}=await workspace('A04','/admin/branding')
-  expect(wrapper.text()).toContain('品牌设置');expect(wrapper.text()).toContain('UniGate')
+  expect(wrapper.text()).toContain('站点与品牌');expect(wrapper.text()).toContain('显示项目介绍');expect(wrapper.text()).toContain('完整官网');expect(wrapper.text()).toContain('UniGate')
   const nameInput=wrapper.findAll('input').find(i=>(i.element as HTMLInputElement).value==='UniGate')!
   await nameInput.setValue('城东大学')
   const fileInput=wrapper.find('input[type=file]')
   const file=new File([new Uint8Array([0x89,0x50,0x4e,0x47])],'logo.png',{type:'image/png'})
   Object.defineProperty(fileInput.element,'files',{value:[file]})
   await fileInput.trigger('change');await flushPromises()
-  expect(wrapper.text()).toContain('图片已上传，保存品牌设置后生效。')
+  expect(wrapper.text()).toContain('图片已上传，保存站点与品牌设置后生效。')
+  await wrapper.find('.site-settings input[type=checkbox]').setValue(false)
+  await wrapper.find('.site-settings input[type=url]').setValue('https://unigate.example.com')
+  expect(wrapper.text()).toContain('品牌门户')
   await wrapper.find('form').trigger('submit');await flushPromises()
   expect(saved).toBeDefined();expect(saved!.version).toBe(0);expect(saved!.name).toBe('城东大学')
   expect(saved!.logoUrl).toBe('/api/v1/public/branding/asset?file=abc.png')
+  expect(saved!.siteEnabled).toBe(false);expect(saved!.publicUrl).toBe('https://unigate.example.com')
   expect((saved as Record<string,unknown>).tagline).toBeUndefined()
-  expect(wrapper.text()).toContain('品牌设置已保存。');wrapper.unmount()
+  expect(wrapper.text()).toContain('站点与品牌设置已保存。');wrapper.unmount()
+ })
+ it('站点对外地址不合规时就地提示且不提交（ADR-050）',async()=>{
+  let saved=false
+  vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
+   if(url===operations.SessionBootstrap.path)return ok({csrfToken:'anon-csrf',clientContextId:'ctx',expiresAt:'2026-12-01T00:00:00Z'})
+   if(url.startsWith(operations.BrandingGet.path))return ok({name:'UniGate',logoUrl:null,faviconUrl:null,tagline:null,siteEnabled:true,version:0})
+   if(url===operations.BrandingSave.path){saved=true;return ok({name:'UniGate',siteEnabled:true,version:1})}
+   throw new Error('unexpected request '+url)
+  }))
+  const{wrapper}=await workspace('A04','/admin/branding')
+  await wrapper.find('.site-settings input[type=url]').setValue('unigate.example.com/path')
+  await wrapper.find('form').trigger('submit');await flushPromises()
+  expect(saved).toBe(false);expect(wrapper.text()).toContain('站点对外地址需为含协议的源');wrapper.unmount()
  })
  it('报名截止后引导卡给出时间与改期入口',async()=>{
   vi.stubGlobal('fetch',vi.fn(async(url:string)=>{

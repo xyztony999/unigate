@@ -58,12 +58,12 @@ def main():
     aa_leaves = set(re.findall(r'^##### (2\.\d+\.\d+\.\d+) ', doc['aa'], re.M))
     fl = re.findall(r'^\| (FL-[AOCRP]-\d+).*?\| AA (2\.\d+\.\d+\.\d+) ', doc['fl'], re.M)
     page_fl = {f for p in pages['pages'] for f in p['fl']}
-    check('aa-fl-api-pages-map', len(fl) == len({f for f, _ in fl}) == 44 and len(aa_leaves) == 24
+    check('aa-fl-api-pages-map', len(fl) == len({f for f, _ in fl}) == 45 and len(aa_leaves) == 25
           and {a for _, a in fl} == aa_leaves == {a for o in ops.values() for a in o['aa']}
-          and page_fl == {f for f, _ in fl}, '24 AA leaves / 44 FL functions map to API and 34 pages (v0.4.0 ADR-049 品牌呈现增量)')
-    check('prd-acceptance', len(set(re.findall(r'\| (AC-\d+) \|', doc['prd']))) == 21
+          and page_fl == {f for f, _ in fl}, '25 AA leaves / 45 FL functions map to API and 36 pages (v0.5.0 ADR-050 官网与帮助中心增量)')
+    check('prd-acceptance', len(set(re.findall(r'\| (AC-\d+) \|', doc['prd']))) == 26
           and all(role in doc['prd'] for role in ['系统管理员', '活动负责人', '检票员', '校方只读', '参与者']),
-          '21 PRD acceptance scenarios (v1.5, ADR-049 品牌可定制后) and all five roles present; qualitative completeness manually reviewed')
+          '26 PRD acceptance scenarios (v1.7, ADR-050 官网与帮助中心后) and all five roles present; qualitative completeness manually reviewed')
     roots = ['Event', 'RegistrationParty', 'ImportBatch', 'SourceConnection', 'Device', 'ExportJob', 'CleanupRun', 'Account']
     check('domain-api-roots', all(n in doc['domain'] and n in doc['api'] for n in roots)
           and all(n in doc['domain'] for n in ['聚合根', '值对象', '过程数据', '子流程 I/O', '关联领域对象']),
@@ -71,7 +71,7 @@ def main():
     check('api-completeness', all(o['request'] in spec['components']['schemas'] and o['response'] in spec['components']['schemas']
           and o['data'] in spec['components']['schemas'] for o in ops.values()) and bool(spec.get('x-errors'))
           and all(re.fullmatch(r'/api/v1/[a-z]+/[a-z-]+/[a-z-]+', o['path']) for o in ops.values()),
-          'All 85 operations have request/response/data schemas, shared errors, and stack-conforming paths')
+          'All 90 operations have request/response/data schemas, shared errors, and stack-conforming paths')
     check('page-types', {'management_list', 'settings_form', 'detail_cards', 'review_workspace', 'import_steps', 'scanner', 'kiosk'}
           <= {p['layout'] for p in pages['pages']}, 'List/form/detail/review plus import/scanner/kiosk types covered')
     used = {a['operation'] for p in pages['pages'] for a in p['actions']}

@@ -1,6 +1,6 @@
 {
   "scope": "Gate1-independent-cross-stage-document-assertions",
-  "timestamp": "2026-11-11T09:33:41.542435+00:00",
+  "timestamp": "2026-12-26T13:28:06.211584+00:00",
   "basis": [
     "ADR-043",
     "ADR-044",
@@ -12,7 +12,7 @@
     {
       "name": "active-chain",
       "status": "PASS",
-      "evidence": "Business unigate and Spring Boot/Vue stack explicitly bound; engine-cli integrity evaluated separately"
+      "evidence": "Business unigate bound to its declared tech stack (profile.yaml depends); engine-cli integrity evaluated separately"
     },
     {
       "name": "confirmation-chain",
@@ -27,12 +27,12 @@
     {
       "name": "aa-fl-api-pages-map",
       "status": "PASS",
-      "evidence": "23 AA leaves / 43 FL functions map to API and 33 pages without new modules"
+      "evidence": "25 AA leaves / 45 FL functions map to API and 36 pages (v0.5.0 ADR-050 官网与帮助中心增量)"
     },
     {
       "name": "prd-acceptance",
       "status": "PASS",
-      "evidence": "16 PRD acceptance scenarios and all five roles present; qualitative completeness manually reviewed"
+      "evidence": "26 PRD acceptance scenarios (v1.7, ADR-050 官网与帮助中心后) and all five roles present; qualitative completeness manually reviewed"
     },
     {
       "name": "domain-api-roots",
@@ -42,7 +42,7 @@
     {
       "name": "api-completeness",
       "status": "PASS",
-      "evidence": "All 85 operations have request/response/data schemas, shared errors, and stack-conforming paths"
+      "evidence": "All 90 operations have request/response/data schemas, shared errors, and stack-conforming paths"
     },
     {
       "name": "page-types",
@@ -107,21 +107,21 @@
   ],
   "artifacts": {
     "profiles/unigate/workspace/00-architecture/business-arch.md": "5409fd5875fd345457ecdffdb4c944246788f46bc785688dd1d64a3e80cf81f1",
-    "profiles/unigate/workspace/00-architecture/application-arch.md": "37a230d4dbfe07aa28534b5ba2c392c8f07c4bf3a565e379be662040a7b2c054",
-    "profiles/unigate/workspace/00-architecture/function-list.md": "8f1e04fc3a220369a3004a7bff6502190dc4d7fcfffcad035ef50f3254a83770",
-    "profiles/unigate/workspace/02-detailed/prd/unigate-prd.md": "5d38775840378f4d1d6a5ca538fead1a7fd0dfaf7f8a1e5b013d84d114774607",
-    "profiles/unigate/workspace/02-detailed/prd/unigate-domain-model.md": "9701d874dbcbb409963174c2a2c1685db9f16222265a291c4f0be907321b405a",
-    "profiles/unigate/workspace/02-detailed/api/api-unigate.md": "5063d9dbd821619b9652f0ac0d6290a0fb560815f800bc4c8f948bf8836263df",
-    "profiles/unigate/workspace/02-detailed/api/openapi-unigate.json": "11bbf80bc240a617913ba02135fdb12ec6703f8e0eb623d414397f4d0621fb8c",
-    "profiles/unigate/workspace/02-detailed/api/data-model-unigate.md": "a066fab28fdf064921963e8289fd94023ad38e27c45187c3af1f6924a86934f4",
-    "profiles/unigate/workspace/02-detailed/interaction/page-contracts.json": "31ee98f68ac122da0db2a6fcbbf92a1209b2fe3375a9b08a50e971fa8ebc68ff",
-    "profiles/unigate/workspace/02-detailed/interaction/README.md": "ca1b919023f016c3d76a0821bc8145915e50cff7f0f8c9269108f80313f1cd5b",
-    "profiles/unigate/workspace/02-detailed/interaction/shared/unigate/unigate.md": "f6e3d0319ebdc3476a66320480da110ebdc46803a9d330a71d71961238335844",
-    "profiles/unigate/workspace/02-detailed/interaction/admin/unigate/unigate.md": "8db2df89caf8034489d1e8a61255c71497f56ff3cd3290e0953b95adcf8bb18c",
-    "profiles/unigate/workspace/02-detailed/interaction/organizer/unigate/unigate.md": "21a72934a76b883794fd1287faf0959681c1308c90acf8a6235e5128ddb2351c",
+    "profiles/unigate/workspace/00-architecture/application-arch.md": "800da260f0d6df300eb2ec37939b21cdc1c6e48ab26372952b242c28edef15ee",
+    "profiles/unigate/workspace/00-architecture/function-list.md": "76427fba5956c8bbcc3d0c67fa01ea1a0b6d30eaff86d36b16f39ce96de512c9",
+    "profiles/unigate/workspace/02-detailed/prd/unigate-prd.md": "522ec1c050b969804003715feeab6676b45b1e4763b105dee34a95e5ec7215ce",
+    "profiles/unigate/workspace/02-detailed/prd/unigate-domain-model.md": "8ca9efdf202eef40ce271dc3077f02815bae6c260f4419ac87e052c2018ed9a3",
+    "profiles/unigate/workspace/02-detailed/api/api-unigate.md": "6be4a58f28afa6d9be212d7575a4f5035501c7656a25bb663a3036aa8820da7e",
+    "profiles/unigate/workspace/02-detailed/api/openapi-unigate.json": "fe9d46c6e25fc03f7ea485eeeddf1980fe527ce3ffb0acf2d1bf62287e633161",
+    "profiles/unigate/workspace/02-detailed/api/data-model-unigate.md": "46d8522f80a51ede1747ea78b3d35fb4eefa1406c68145bffc3eb2f553e472de",
+    "profiles/unigate/workspace/02-detailed/interaction/page-contracts.json": "1fe4304127e20c49db1efe45162768b37cc2aab3c42a650c94aa834431dd418e",
+    "profiles/unigate/workspace/02-detailed/interaction/README.md": "24938735fe881f07f78d31b49b67a47cbd3953514e48d8d9908e49742636c5dc",
+    "profiles/unigate/workspace/02-detailed/interaction/shared/unigate/unigate.md": "760da72576590372abb489eb8d9b0300fa882af787b1bdd46de06b1503ec9bb7",
+    "profiles/unigate/workspace/02-detailed/interaction/admin/unigate/unigate.md": "5777f0808148aa64ec9515ddd10bf94e406a9d6ca1d47b663f6c98ff6e48f747",
+    "profiles/unigate/workspace/02-detailed/interaction/organizer/unigate/unigate.md": "9d4c371ea3fb0fdc7b10e69feae342fe32276d6ecd9f70886e3a5efa2ef2cedb",
     "profiles/unigate/workspace/02-detailed/interaction/checker/unigate/unigate.md": "e539355dadfb4df9cce3c93c5fd7f2339ce47ab77e874f707bee1df4dc1f03ea",
     "profiles/unigate/workspace/02-detailed/interaction/reader/unigate/unigate.md": "c1284c6885dacfd0ec7e214ea80c79d387168063e82094da6edabe1849c85985",
-    "profiles/unigate/workspace/02-detailed/interaction/participant/unigate/unigate.md": "89d0b3fc07693ff42eef2189bfb7694c7c695da849436964718af421f1370640",
+    "profiles/unigate/workspace/02-detailed/interaction/participant/unigate/unigate.md": "c7f4b1bdcd4a3df2ddc3bd0aaa7bfd72b58a1547f831771d4ff931d2ce2d108f",
     "profiles/unigate/workspace/01-solution/common-spec/03-common-enums.md": "68737926768d789f4e512d9dfd8632c55a80c5efa93cc3813e4309d581a1a602",
     "profiles/unigate/workspace/01-solution/common-spec/04-business-enum.md": "8221185b2967d5d237022a4ac45acbfdeef10be6faaf6205fa7e7832850210aa",
     "profiles/unigate/workspace/01-solution/common-spec/05-select-service-pool.md": "5cfcedd9d5e5f91ecf3a44a396d73d298e8e6fe46155b48dd555c3f3ddcdd121"

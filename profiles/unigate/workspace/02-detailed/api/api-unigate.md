@@ -1,6 +1,6 @@
 # UniGate 在线版 API 设计
 
-版本 v0.4；日期 2026-11-24；状态：ADR-047 领域重划分（85 操作 AA 编号重挂 AA v0.5，路径/DTO/枚举/DDL 零变更）+ ADR-048 后端 Go 全量重写（wire 契约冻结，前端零改动）；此前 ADR-042采用合同、ADR-043采用项目检查，D3已按项目机械/人工检查完成归档。设计文档，不是已运行服务。
+版本 v0.5.0；日期 2026-12-26；状态：ADR-047 领域重划分（85 操作 AA 编号重挂 AA v0.5，路径/DTO/枚举/DDL 零变更）+ ADR-048 后端 Go 全量重写（wire 契约冻结，前端零改动）；此前 ADR-042采用合同、ADR-043采用项目检查，D3已按项目机械/人工检查完成归档。设计文档，不是已运行服务。
 
 ## 1. 模块设计概述
 
@@ -414,6 +414,7 @@ SourceList.availableConnections仅列该活动被管理员分配的FEISHU/TENCEN
 | registrationStartsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
 | registrationEndsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
 | capacity | integer | 是 | format=int32; minimum=1; maximum=1000000 |
+| publiclyListed | boolean | 否（省略） | 对外展示开关，省略视为 false；开启后活动在已发布或检票中时列入官网首页（4.2.90）；v0.5.0 |
 
 成功：HTTP 200，EventCreateResponse，data=EventView。
 
@@ -442,6 +443,7 @@ SourceList.availableConnections仅列该活动被管理员分配的FEISHU/TENCEN
 | registrationStartsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
 | registrationEndsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
 | capacity | integer | 是 | format=int32; minimum=1; maximum=1000000 |
+| publiclyListed | boolean | 否（省略） | 对外展示开关，省略视为 false；全量替换语义，更新时未带即关闭；v0.5.0 |
 
 成功：HTTP 200，EventUpdateResponse，data=EventView。
 
@@ -541,7 +543,7 @@ SourceList.availableConnections仅列该活动被管理员分配的FEISHU/TENCEN
 
 成功：HTTP 200，PublicEventResponse，data=EventPublicView。
 
-约束/结果：只展示已发布活动和告知/字段，不返回名单；未发布404，不泄漏其存在性。
+约束/结果：只展示已发布活动和告知/字段，不返回名单；未发布404，不泄漏其存在性。活动是否在官网首页列出由「对外展示」标记决定，见 4.2.90（v0.5.0）。
 
 重试/事务：安全读取；仍须当前授权；不改变名额或核销。
 
@@ -1875,13 +1877,13 @@ HTTP200 GrantEventOptionsResponse，data=GrantEventOptionsView。每次最多100
 
 #### 4.2.86 BrandingGet — 公开品牌呈现读取
 
-`GET /api/v1/public/branding/detail`；角色：ANONYMOUS；认证：ANON；AA：2.4.3.4。v0.4.0 新增。
+`GET /api/v1/public/branding/detail`；角色：ANONYMOUS；认证：ANON；AA：2.4.3.4、2.4.3.5。v0.4.0 新增；v0.5.0 增加 siteEnabled 与 publicUrl。
 
 请求位置：URL query（无参数）。
 
 成功：HTTP 200，BrandingGetResponse，data=BrandingView。
 
-约束/结果：公开读取，免登录（匿名会话即可）；只返回品牌呈现要素，不返回任何活动业务数据。未配置项省略，消费端回退默认「UniGate」。
+约束/结果：公开读取，免登录（匿名会话即可）；只返回品牌呈现要素、官网项目介绍开关（siteEnabled）与站点对外地址（publicUrl），不返回任何活动业务数据。未配置项省略，消费端回退默认「UniGate」；siteEnabled 恒返回，publicUrl 未配置省略。
 
 重试/事务：安全读取。
 
@@ -1889,9 +1891,9 @@ HTTP200 GrantEventOptionsResponse，data=GrantEventOptionsView。每次最多100
 
 #### 4.2.87 BrandingSave — 品牌呈现保存
 
-`POST /api/v1/identity/branding/save`；角色：ADMIN；认证：STAFF；AA：2.4.3.4。v0.4.0 新增。
+`POST /api/v1/identity/branding/save`；角色：ADMIN；认证：STAFF；AA：2.4.3.4、2.4.3.5。v0.4.0 新增；v0.5.0 增加 siteEnabled 与 publicUrl。
 
-约束/结果：仅系统管理员；保存后公开端与管理端立即一致生效；version 乐观锁（409 BRAND_VERSION_CONFLICT 需刷新重试）。不承载活动业务数据。
+约束/结果：仅系统管理员；保存后公开端与管理端立即一致生效；version 乐观锁（409 BRAND_VERSION_CONFLICT 需刷新重试）。不承载活动业务数据。siteEnabled 省略视为关闭；publicUrl 须为含协议的源（不带路径、查询、片段），省略、null 或空串表示未配置，不合法 422 VALIDATION_FAILED。
 
 异常：请求/字段错误400或422；身份/范围401/403；版本冲突409；内部或依赖未知500/503。
 
@@ -1922,6 +1924,27 @@ HTTP200 GrantEventOptionsResponse，data=GrantEventOptionsView。每次最多100
 约束/结果：文件名仅接受 32 位十六进制+受支持扩展名，越界即 404；不返回目录外任何内容。
 
 异常：400/422 参数不合法；404 文件不存在；500/503 内部未知。
+
+#### 4.2.90 PublicEventList — 对外展示活动列表
+
+`POST /api/v1/public/event/list`（安全查询，沿用列表类操作的 POST 约定）；角色：ANONYMOUS；认证：ANON；AA：2.2.2.1、2.4.3.5。v0.5.0 新增（ADR-050）。
+
+请求位置：application/json body；请求头 X-CSRF-Token（必填，匿名会话经 SessionBootstrap 获得）与合法 Origin。
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| X-CSRF-Token（请求头） | string | 是 | 匿名客户端 CSRF，经 SessionBootstrap 获得；另要求合法 Origin |
+| page | integer | 否 | format=int32; minimum=1; 默认 1 |
+| pageSize | integer | 否 | format=int32; minimum=1; maximum=100; 默认 20 |
+
+成功：HTTP 200，PublicEventListResponse，data=PublicEventPage（items=PublicEventView，分页字段 total/page/pageSize）。
+
+约束/结果：免登录。只返回开启「对外展示」（EventCreate/EventUpdate 的 publiclyListed=true）且状态为 READY / CHECKIN_OPEN / CHECKIN_PAUSED 的活动，按 startsAt 升序、eventId 升序；活动结束或归档后不再出现。每项只有公开活动元数据与报名窗状态（registrationAvailable 由服务端判定），不含名单、报名字段规则或任何能力凭据。未开启对外展示的活动不出现，不泄漏其存在性。
+
+重试/事务：安全读取。
+
+异常：参数不合法400；内部或依赖未知500/503。
+
 
 ### 4.3 共享 DTO 字段字典
 
@@ -2069,6 +2092,7 @@ bootstrap复用有效匿名身份；身份过期重新建立时clientContextId�
 | registrationEndsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
 | capacity | integer | 是 | format=int32; minimum=1; maximum=1000000 |
 | allocatedCount | integer | 是 | format=int32; minimum=0; maximum=2147483647 |
+| publiclyListed | boolean | 是 | 对外展示标记，默认 false；true 且已发布或检票中时出现在 PublicEventList；v0.5.0 |
 | status | EventStatusValue | 是 | 见同名DTO与通用约束 |
 | version | integer | 是 | format=int32; minimum=0; maximum=2147483647 |
 
@@ -2117,6 +2141,10 @@ bootstrap复用有效匿名身份；身份过期重新建立时clientContextId�
 | logoUrl | string | 否（省略） | maxLength=500; 品牌图片地址，未配置省略并回退文字标识 |
 | faviconUrl | string | 否（省略） | maxLength=500; 浏览器图标地址，未配置省略并回退默认 |
 | tagline | string | 否（省略） | maxLength=200; 门户宣传语，未配置省略 |
+| siteEnabled | boolean | 是 | 官网项目介绍开关：true 首页含项目介绍，false 只留品牌门户；v0.5.0 |
+| publicUrl | string | 否（省略） | maxLength=200; 站点对外地址（含协议的源，不带路径/查询/片段），未配置省略；v0.5.0 |
+
+包络 BrandingGetResponse / BrandingSaveResponse 的 data 引用 BrandingView（v0.5.0 更正：此前误指包络自身）。
 | version | integer | 是 | format=int32; minimum=0; 乐观锁版本 |
 
 #### BrandingSaveRequest
@@ -2129,6 +2157,44 @@ bootstrap复用有效匿名身份；身份过期重新建立时clientContextId�
 | logoUrl | string | 否（省略） | maxLength=500; 传空清除 |
 | faviconUrl | string | 否（省略） | maxLength=500; 传空清除 |
 | tagline | string | 否（省略） | maxLength=200; 传空清除 |
+| siteEnabled | boolean | 否（省略） | 省略视为关闭；v0.5.0 |
+| publicUrl | string | 否（省略） | maxLength=200; 站点对外地址，须为含协议的源；传空清除；不合法 422；v0.5.0 |
+
+#### PublicEventListRequest
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| page | integer | 否 | format=int32; minimum=1; 默认 1 |
+| pageSize | integer | 否 | format=int32; minimum=1; maximum=100; 默认 20 |
+
+#### PublicEventView
+
+官网首页活动卡片，只含公开活动元数据与报名窗状态。v0.5.0。
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| eventId | string | 是 | format=uuid; 不透明字符串标识，不是访问能力。 |
+| title | string | 是 | minLength=1; maxLength=200 |
+| venue | string | 否（省略） | minLength=1; maxLength=300 |
+| startsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
+| endsAt | string | 是 | format=date-time; 带时区偏移的 RFC3339，服务端 UTC。 |
+| timeZone | string | 是 | minLength=1; maxLength=80 |
+| registrationAvailable | boolean | 是 | 当前是否开放报名（已发布且处于报名窗口内），服务端判定 |
+| registrationStartsAt | string | 是 | format=date-time; 报名开始时间，服务端 UTC。 |
+| registrationEndsAt | string | 是 | format=date-time; 报名截止时间，服务端 UTC。 |
+
+#### PublicEventPage
+
+| 字段 | 类型/引用 | 必填 | 边界/说明 |
+|---|---|---|---|
+| items | array<PublicEventView> | 是 | maxItems=100 |
+| total | integer | 是 | format=int32; minimum=0 |
+| page | integer | 是 | format=int32; minimum=1 |
+| pageSize | integer | 是 | format=int32; minimum=1; maximum=100 |
+
+#### PublicEventListResponse
+
+包络：code=OK、message、data=PublicEventPage、requestId（format=uuid）。
 
 #### PartyView
 
@@ -2918,13 +2984,15 @@ HTTP200首次提交成功：
 
 ### 5.2 FL—AA—API 追溯
 
-每行FL至少一个同AA操作；UI同页动作可复用多个接口，43项功能不等于43个接口。下列追溯检查覆盖功能入口，不把角色写在接口元数据里当成已验证运行授权。
+每行FL至少一个同AA操作；UI同页动作可复用多个接口，45项功能不等于45个接口。下列追溯检查覆盖功能入口，不把角色写在接口元数据里当成已验证运行授权。
 
 | FL | AA | 关联操作 |
 |---|---|---|
 | FL-A-001 | 2.4.1.1 | SessionBootstrap, Login, Logout, SessionMe, AccountList, AccountCreate, AccountUpdate, PasswordChange, GrantList, GrantSave, GrantRevoke, EventList, PartyExchange |
 | FL-A-002 | 2.4.2.1 | ConnectionList, ConnectionSave, ConnectionAuthorize, ConnectionCallback, ConnectionRevoke |
 | FL-A-003 | 2.4.3.1 | ResourceList, SourcePull, JobList, JobDetail, JobRetry, CleanupRetry |
+| FL-A-004 | 2.4.3.4 | BrandingGet, BrandingSave, BrandingUpload, BrandingAsset |
+| FL-A-005 | 2.4.3.5 | PublicEventList, BrandingGet, BrandingSave |
 | FL-O-001 | 2.1.1.1 | SubmitRegistration, ReviewList, ReviewDecide, BatchCommit |
 | FL-O-002 | 2.1.1.2 | MyPartyChange, MyPartyCancel, PartyList, PartyDetail, PartyChange, PartyCancel |
 | FL-O-003 | 2.1.2.1 | EventTransition |
@@ -2984,3 +3052,4 @@ JSON引用、接口/路由唯一性、请求字段/幂等键、AA/FL追溯和枚
 | v0.3.2 | 2026-12-21 | 报名窗口公开可见性增量 | EventPublicView 增加可选字段 registrationStartsAt/registrationEndsAt（format=date-time，不进 required，向后兼容）：P01 报名页在未开放报名时区分「将于 X 开始/已于 Y 截止」。info.version 0.3.0→0.3.2；P01 PageSpec 增两绑定；后端 PublicEvent 组装补源字段。85 操作/路径/其余 DTO 不变。 |
 | v0.4.0 | 2026-12-21 | 品牌可定制增量 | ADR-049：新增 BrandingGet（公开 ANON）/BrandingSave（ADMIN STAFF）操作（85→87）及 BrandingView/BrandingSaveRequest/BrandingGetRequest schema、AA 2.4.3.4；info.version 0.3.2→0.4.0；新增 ug_branding 单例表（迁移 0002）。既有 85 操作 wire 零变更。 |
 | v0.4.1 | 2026-12-21 | 品牌图片上传增量 | ADR-049 补充：新增 BrandingUpload（ADMIN multipart，PNG/JPEG/WebP/ICO ≤2MB 魔数校验）/BrandingAsset（ANON 匿名图片二进制）操作（87→89），BrandingUploadRequest/BrandingAssetView/包络 schema，BrandingAssetRequest；info.version 0.4.1。品牌设置页 logo/favicon 由 URL 输入改为上传。既有 wire 零变更。 |
+| v0.5.0 | 2026-12-26 | 官网与帮助中心增量 | ADR-050：新增 PublicEventList（ANON，POST 安全查询 /api/v1/public/event/list，带 CSRF 头）操作（89→90）及 PublicEventListRequest/PublicEventView/PublicEventPage/PublicEventListResponse schema；BrandingView/BrandingSaveRequest 增加 siteEnabled、publicUrl，EventView 增加 publiclyListed，EventCreateRequest/EventUpdateRequest 增加可选 publiclyListed；BrandingGet/BrandingSave 的 AA 追加 2.4.3.5；更正 BrandingGetResponse/BrandingSaveResponse 的 data 引用（此前指向包络自身）。info.version 0.4.1→0.5.0；PageSpec 34→36 页（S05 官网首页、S06 帮助中心）。既有 wire 字段零变更，仅追加；ug_branding/ug_event 各加列（迁移 0003），不新增表。 |

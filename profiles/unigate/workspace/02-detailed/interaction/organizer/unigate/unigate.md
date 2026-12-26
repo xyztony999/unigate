@@ -2,9 +2,9 @@
 
 | 属性 | 值 |
 |---|---|
-| 版本 | v1.1 |
-| 日期 | 2026-12-09 |
-| 状态 | v1.0 ADR-044确认归档；v1.2 引导卡替代流水线条（O 链路通用壳层）、O02 页内规则编辑与二维码 popover；v1.3 O02 报名信息矩阵化与详情弹窗对齐；v1.4 引导卡 READY 态报名窗口化，O01—O17 各页字段绑定冻结不变 |
+| 版本 | v1.5 |
+| 日期 | 2026-12-26 |
+| 状态 | v1.0 ADR-044确认归档；v1.2 引导卡替代流水线条（O 链路通用壳层）、O02 页内规则编辑与二维码 popover；v1.3 O02 报名信息矩阵化与详情弹窗对齐；v1.4 引导卡 READY 态报名窗口化；v1.5 O01 增「对外展示」开关与列、报名链接按站点对外地址生成（ADR-050，契约 v0.5.0） |
 | App / 模块 | UniGate Web / unigate |
 | 输入 | API v0.4 / OpenAPI0.3.0（sha256=11bbf80b…冻结）；ADR-042/043/044；navigation-ia.md v1.0、PRD v1.1 §9.4 |
 | 类型 | 业务流程+来源集成+只读报表；页面使用本栈组件语义，不套用SCM引擎 |
@@ -17,7 +17,7 @@
 
 进入：同源HTTPS；按角色及事件授权进入，深链重新鉴权，不凭客户端路由授权限。
 
-页面组织：列表进入活动；新增/编辑同基本信息表单，保存不自动发布。
+页面组织：列表进入活动；新增/编辑同基本信息表单，保存不自动发布。v1.5：表单末尾增「对外展示」开关（默认关，说明文字「开启后，活动在已发布或检票中时会出现在首页的开放报名列表里」）；列表增「对外展示」列，显示「是」或「否」。
 
 ### 查询、表单与系统绑定
 
@@ -30,6 +30,7 @@
 | EventCreate.operationId | operationId | string | system_binding | 是 | system；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "uuid"} |
 | EventCreate.title | 活动名称 | string | text_input | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"minLength": 1, "maxLength": 200} |
 | EventCreate.venue | 活动地点 | string | text_input | 可省略 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"minLength": 1, "maxLength": 300} |
+| EventCreate.publiclyListed | 对外展示 | boolean | switch | 可省略 | input；默认关；开启后活动在已发布或检票中时列入首页开放报名列表；省略视为 false | {} |
 | EventCreate.startsAt | 开始时间 | string | datetime_in_event_zone | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "date-time"} |
 | EventCreate.endsAt | 结束时间 | string | datetime_in_event_zone | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "date-time"} |
 | EventCreate.timeZone | 活动时区 | string | text_input | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"minLength": 1, "maxLength": 80} |
@@ -42,6 +43,7 @@
 | EventUpdate.version | version | integer | system_binding | 是 | system；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "int32", "minimum": 0, "maximum": 2147483647} |
 | EventUpdate.title | 活动名称 | string | text_input | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"minLength": 1, "maxLength": 200} |
 | EventUpdate.venue | 活动地点 | string | text_input | 可省略 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"minLength": 1, "maxLength": 300} |
+| EventUpdate.publiclyListed | 对外展示 | boolean | switch | 可省略 | input；全量替换语义，更新时未带即关闭；省略视为 false | {} |
 | EventUpdate.startsAt | 开始时间 | string | datetime_in_event_zone | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "date-time"} |
 | EventUpdate.endsAt | 结束时间 | string | datetime_in_event_zone | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"format": "date-time"} |
 | EventUpdate.timeZone | 活动时区 | string | text_input | 是 | input；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null | {"minLength": 1, "maxLength": 80} |
@@ -60,6 +62,7 @@
 | 4 | capacity | 人数容量 | 服务端允许且字段存在 | 否 |
 | 5 | allocatedCount | 已分配名额 | 服务端允许且字段存在 | 否 |
 | 6 | status | 状态 | 服务端允许且字段存在 | 否 |
+| 7 | publiclyListed | 对外展示 | 服务端允许且字段存在 | 否 |
 
 详情分资料/状态与名额/关联结果等语义区块；子结果只从下表操作读取，不臆造审批历史或工作流接口。原始ID/版本/秘密只作隐藏绑定，票仅在获权领票页渲染QR，不直接显示令牌文本。
 
@@ -68,6 +71,7 @@
 | EventList.items[].eventId | eventId | string | opaque_reference | memory_only；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventList.items[].title | 活动名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventList.items[].venue | 活动地点 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| EventList.items[].publiclyListed | 对外展示 | boolean | status_badge | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventList.items[].startsAt | 开始时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventList.items[].endsAt | 结束时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventList.items[].timeZone | 活动时区 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
@@ -83,6 +87,7 @@
 | EventCreate.eventId | eventId | string | opaque_reference | memory_only；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventCreate.title | 活动名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventCreate.venue | 活动地点 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| EventCreate.publiclyListed | 对外展示 | boolean | status_badge | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventCreate.startsAt | 开始时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventCreate.endsAt | 结束时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventCreate.timeZone | 活动时区 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
@@ -95,6 +100,7 @@
 | EventDetail.eventId | eventId | string | opaque_reference | memory_only；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventDetail.title | 活动名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventDetail.venue | 活动地点 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| EventDetail.publiclyListed | 对外展示 | boolean | status_badge | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventDetail.startsAt | 开始时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventDetail.endsAt | 结束时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventDetail.timeZone | 活动时区 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
@@ -107,6 +113,7 @@
 | EventUpdate.eventId | eventId | string | opaque_reference | memory_only；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventUpdate.title | 活动名称 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventUpdate.venue | 活动地点 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
+| EventUpdate.publiclyListed | 对外展示 | boolean | status_badge | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventUpdate.startsAt | 开始时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventUpdate.endsAt | 结束时间 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
 | EventUpdate.timeZone | 活动时区 | string | readonly_value | authorized_readonly；接口角色/作用域/状态守卫成立；省略值不转为空字符串或null |
@@ -2208,6 +2215,8 @@ O02 不再出现「筛选与查询」通用查询弹窗（PolicyGet 请求仅 ev
 
 工具栏「报名二维码」按钮改为锚定 popover：点击在按钮下方展开二维码卡（二维码 + 链接 + 复制链接 + 下载图片 + 收起），点击卡片外即收起，aria-expanded 反映展开态。替代 v1.1 的「按钮 → 页面下方卡片」两段式。仅已发布（非 DRAFT）活动显示；链接为既有参与者报名路由 /e/{eventId}/register，无新增契约。
 
+v1.5（ADR-050）：链接与二维码的地址前缀取站点对外地址（BrandingGet 的 `publicUrl`，在「站点与品牌」页配置）。未配置时取当前访问地址，并在二维码卡里显示一行「未配置站点对外地址，链接按当前访问地址生成。」；已配置时不显示这行。O08 的终端领取二维码与 P03 的找回入口按同一规则生成。
+
 ## 更新记录
 
 | 版本 | 日期 | 类型 | 说明 |
@@ -2219,3 +2228,4 @@ O02 不再出现「筛选与查询」通用查询弹窗（PolicyGet 请求仅 ev
 | v1.2 | 2026-12-09 | UX 使用评审增量 | 废除流水线条，改为「下一步」引导卡（状态→一句话+至多一个主操作）；O02 规则页改页内表单编辑，移除「筛选与查询」空弹窗；报名二维码改按钮锚定 popover；新增文案规范节（去模板腔、状态中文显示层映射）。85 操作契约与各页字段绑定零变更。 |
 | v1.3 | 2026-12-10 | UX 使用评审增量 | O02 报名信息改紧凑矩阵（字段×启用/必填），EventPolicyInput 直接铺开不再嵌套 policy 包装层；二维码仅活动路由显示（管理页不再出现）；O 链路列表「详情」对齐通用壳层的详情弹窗模式。字段绑定与契约零变更。 |
 | v1.4 | 2026-12-21 | /fix 可见性增量 | 引导卡 READY 态窗口化：进行中附截止时间、已截止给截止时间与「去更新活动」入口（契约 v0.3.2 起公开视图带报名窗时间；管理端取 EventDetail 既有字段，无新增操作）。 |
+| v1.5 | 2026-12-26 | 对外展示与站点对外地址（ADR-050） | O01 新建/更新活动表单增「对外展示」开关（默认关），列表增对应列；报名链接、二维码与终端领取链接的地址前缀取 BrandingGet 的 publicUrl，未配置时提示按当前访问地址生成。契约 v0.5.0：EventView 与 EventCreateRequest / EventUpdateRequest 增 publiclyListed，字段绑定仅新增。 |

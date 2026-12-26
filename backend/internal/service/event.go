@@ -81,9 +81,32 @@ func (svc *Service) eventView(e map[string]any) map[string]any {
 		"registrationEndsAt", e["registration_ends_at"],
 		"capacity", e["capacity"],
 		"allocatedCount", e["allocated_count"],
+		"publiclyListed", flagOf(e["publicly_listed"]),
 		"status", svc.value("EventStatus", e["status"]),
 		"version", e["version"],
 	)
+}
+
+// publicEventView is the site home card (ADR-050): public metadata and the
+// registration window only — no roster, field rules or capabilities.
+func (svc *Service) publicEventView(e map[string]any) map[string]any {
+	return store.Map(
+		"eventId", store.StrOrEmpty(e["id"]),
+		"title", e["title"],
+		"venue", e["venue"],
+		"startsAt", e["starts_at"],
+		"endsAt", e["ends_at"],
+		"timeZone", e["time_zone"],
+		"registrationAvailable", svc.registrationAvailable(e),
+		"registrationStartsAt", e["registration_starts_at"],
+		"registrationEndsAt", e["registration_ends_at"],
+	)
+}
+
+// flagOf reads an optional boolean; anything absent or non-boolean is false.
+func flagOf(v any) bool {
+	on, _ := v.(bool)
+	return on
 }
 
 // eventDates validates timezone and chronological order.
@@ -124,7 +147,7 @@ func (svc *Service) handleEvent(ctx context.Context, sc *store.Scope, op string,
 		if err != nil {
 			return nil, err
 		}
-		if err := svc.S.InsertEvent(ctx, sc, id, store.StrOrEmpty(r["title"]), r["venue"], starts, end, store.StrOrEmpty(r["timeZone"]), regStarts, regEnds, r["capacity"], defaultsJSON, end.AddDate(0, 0, 30), store.StrOrEmpty(c.ActorID())); err != nil {
+		if err := svc.S.InsertEvent(ctx, sc, id, store.StrOrEmpty(r["title"]), r["venue"], starts, end, store.StrOrEmpty(r["timeZone"]), regStarts, regEnds, r["capacity"], flagOf(r["publiclyListed"]), defaultsJSON, end.AddDate(0, 0, 30), store.StrOrEmpty(c.ActorID())); err != nil {
 			return nil, err
 		}
 		if err := svc.S.InsertOrganizerGrant(ctx, sc, svc.S.ID(), id, store.StrOrEmpty(c.ActorID()), end.AddDate(0, 0, 395)); err != nil {
@@ -173,6 +196,17 @@ func (svc *Service) handleEvent(ctx context.Context, sc *store.Scope, op string,
 		}
 		if op == "EventOptions" {
 			return store.SelectorPage(all, 100, r)
+		}
+		return store.Page(all, r), nil
+
+	case "PublicEventList":
+		rows, err := svc.S.ListPublicEvents(ctx, sc)
+		if err != nil {
+			return nil, err
+		}
+		all := []any{}
+		for _, e := range rows {
+			all = append(all, svc.publicEventView(e))
 		}
 		return store.Page(all, r), nil
 
@@ -254,7 +288,7 @@ func (svc *Service) handleEvent(ctx context.Context, sc *store.Scope, op string,
 		regStarts, _ := store.Time(r["registrationStartsAt"])
 		regEnds, _ := store.Time(r["registrationEndsAt"])
 		retention := store.Num(e["retention_days"])
-		if err := svc.S.UpdateEvent(ctx, sc, store.StrOrEmpty(r["title"]), r["venue"], starts, end, store.StrOrEmpty(r["timeZone"]), regStarts, regEnds, r["capacity"], end.AddDate(0, 0, retention), ev); err != nil {
+		if err := svc.S.UpdateEvent(ctx, sc, store.StrOrEmpty(r["title"]), r["venue"], starts, end, store.StrOrEmpty(r["timeZone"]), regStarts, regEnds, r["capacity"], flagOf(r["publiclyListed"]), end.AddDate(0, 0, retention), ev); err != nil {
 			return nil, err
 		}
 		e, err = svc.S.Event(ctx, sc, ev)

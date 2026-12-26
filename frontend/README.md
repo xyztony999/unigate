@@ -1,6 +1,6 @@
 # UniGate Web
 
-Vue 3 + TypeScript + Vite，面向活动负责人、工作人员、校方及参与者。代码由已确认的 33 页 PageSpec 和 OpenAPI 0.3.0 驱动；不是离线名单应用。
+Vue 3 + TypeScript + Vite，面向活动负责人、工作人员、校方及参与者。代码由 36 页 PageSpec 和契约 v0.5.0（90 个操作）驱动；不是离线名单应用。
 
 ## 本地运行
 
@@ -38,7 +38,7 @@ pnpm run build
 
 ## 合同、凭据与恢复
 
-`src/generated/contract.json` 和 `api-types.ts` 由 `pnpm run generate:contract` 生成。生成器读取项目正式 OpenAPI/PageSpec，保留源 SHA256、85 个操作和 33 个路由；运行时不用从磁盘外部加载设计文件。只改生成文件会在下次生成时被覆盖。
+`src/generated/contract.json` 和 `api-types.ts` 由 `pnpm run generate:contract` 生成。生成器读取项目正式 OpenAPI/PageSpec，保留源 SHA256、90 个操作和 36 个路由；运行时不用从磁盘外部加载设计文件。只改生成文件会在下次生成时被覆盖。
 
 身份 Cookie 均为后端 HttpOnly Cookie。前端在内存中分别保存匿名、工作人员、本组和设备 CSRF；匿名写与原报名查询使用原 `X-Client-Context-ID`。匿名上下文变化不会自动重发旧报名。刷新后本组写可使用 bootstrap CSRF，但仍需有效的本组/变更 Cookie；这是与后端约定的刷新恢复路径。
 
@@ -56,4 +56,4 @@ V8覆盖率由 `npm run test:coverage` 实测：全量源码语句69.00%、分�
 
 真实飞书、腾讯文档、邮箱和短信的授权与投递由后端连接器和部署配置决定；前端不会把配置保存或 202 受理显示成已经同步/送达。真机的摄像头朝向、光照、扫码枪、横屏及系统 kiosk 模式需要实际手机/平板验证。公网不可用时停止本端核销；没有 Wi-Fi/蓝牙离线协同。
 
-路由完整清单来自 `src/generated/contract.json` 的 `pages`；合同验证测试保证 33 个路由唯一且操作源完整。
+路由完整清单来自 `src/generated/contract.json` 的 `pages`；合同验证测试保证 36 个路由唯一且操作源完整。帮助中心文档由 `docs/help/` 的 Markdown 经 `node scripts/build_help.mjs` 在 dev / build / test 前编译到 `src/generated/help.json`（不入库）。

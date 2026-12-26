@@ -28,10 +28,19 @@ export const ICON_PATHS:Record<string,string>={
   image:'M4.6 4.6h14.8a1 1 0 0 1 1 1v12.8a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1z M4.2 15.4l4.6-4.6 4 4 3.2-3.2 4.4 4.4 M14.7 8.7a1.3 1.3 0 1 0 .01 0',
   home:'M4.2 10.6 12 3.6l7.8 7 M6.2 9.4v9.8a.9.9 0 0 0 .9.9h3.3v-5.6h3.2v5.6h3.3a.9.9 0 0 0 .9-.9V9.4',
   ticket:'M3.4 9a2.6 2.6 0 0 1 0 5.2v2.2a1.8 1.8 0 0 0 1.8 1.8h13.6a1.8 1.8 0 0 0 1.8-1.8v-2.2a2.6 2.6 0 0 1 0-5.2V7.6a1.8 1.8 0 0 0-1.8-1.8H5.2a1.8 1.8 0 0 0-1.8 1.8z M14.6 5.8v12.4',
+  'help-circle':'M12 20.8a8.8 8.8 0 1 0 0-17.6 8.8 8.8 0 0 0 0 17.6z M9.6 9.4a2.5 2.5 0 0 1 4.9.6c0 1.7-2.5 2-2.5 3.6 M12 16.6h.01',
+  search:'M10.6 17.2a6.6 6.6 0 1 0 0-13.2 6.6 6.6 0 0 0 0 13.2z M15.5 15.5 20 20',
+  copy:'M9 9h10.5v11H9z M15 9V4.5H4.5V15H9',
+  check:'M5 12.5l4.5 4.5L19 7.5',
+  close:'M6 6l12 12 M18 6 6 18',
+  menu:'M4 7h16 M4 12h16 M4 17h16',
+  'external-link':'M13.5 5H19v5.5 M19 5l-8.5 8.5 M17 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4.5',
+  'chevron-left':'M14.5 6 8.5 12l6 6', 'chevron-right':'M9.5 6l6 6-6 6',
+  book:'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 0 4 21.5z M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 1 1.5 1.5z',
 }
 // navigation-ia.md §4.1：侧栏条目图标语义表（契约页 ID → 图标名）。
 export const NAV_ICONS:Record<string,string>={
-  S02:'cog',S03:'shield-check',
+  S02:'cog',S03:'shield-check',help:'help-circle',
   O01:'calendar',O02:'sliders',O03:'users',O05:'user-check',O06:'link',O07:'file-up',O08:'monitor',O10:'user-plus',O11:'eraser',O12:'chart-bar',O13:'download',O14:'archive',O15:'send',O16:'key',O17:'list-checks',
   C01:'scan',A04:'image',
   R01:'chart-pie',R02:'table',

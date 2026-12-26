@@ -16,7 +16,7 @@
 
 面向大学新生与家长见面会的报名、同行组检票和统计系统。Go 单二进制（gin / pgx，ADR-047 由 Java 重写）/ PostgreSQL 18.6，Vue 3 / TypeScript。首版在线运行，支持内置 H5 报名及独立名单检票；手机检票台与横屏平板 kiosk 共用服务端核销。
 
-当前本地代码交付 Gate 2 已通过：后端 47 项、前端 42 项测试，16 项跨栈检查和 8 组真实浏览器检查通过；包括 18 管理页面、CSV 导入及丢失响应后的原操作恢复。真实平台账号、安卓硬件和公网部署按下文边界另验。
+当前状态：后端 79 项测试（含 43 项真实 PostgreSQL 集成）、前端 73 项测试与设计三检查器通过；包括全部管理页面、CSV 导入及丢失响应后的原操作恢复。真实平台账号、安卓硬件和公网部署按下文边界另验。
 
 ## 本地启动
 
@@ -50,6 +50,8 @@ python tools/dev/local.py frontend
 - 终端配对、手机/平板扫码；kiosk 横屏左右布局、默认确认 1 人、分批入场、负责人现场补录/增员与纠错。
 - 服务端容量、版本与幂等控制；请求结果未知时查询原操作，不重复计数或重复显示新放行。
 - 累计入场统计、受控导出、交付记录、通知任务、审计、到期清理及密钥撤销。
+- 官网首页（`/`）与帮助中心（`/help`）：首页含项目介绍、开放报名的活动与工作人员登录入口；活动默认不对外展示，负责人在活动里显式开启「对外展示」且活动已发布或检票中时才列出。帮助文档在仓库 `docs/help/`，构建时编译进前端，匿名可读。
+- 站点与品牌设置：站点名称、logo、favicon、门户宣传语，以及官网「显示项目介绍」开关与站点对外地址——配置后报名链接、二维码、终端配对与找回入口都按它生成，未配置时取当前访问地址并提示。
 
 第三方权限、OAuth、邮箱和短信需要部署配置，默认关闭通知，不会把未配置服务显示为投递成功。具体载体、配置和限制见 [后端集成说明](backend/INTEGRATIONS.md)。腾讯文档接入需要已获授权的结果表及稳定响应 ID 列；飞书从已授权的多维表格读取，不能承诺任意问卷链接直接抓取。OAuth 过期后需重新授权，目前没有自动刷新。
 
@@ -73,7 +75,7 @@ node tools/verify/browser-smoke.mjs
 
 ## 部署与现场使用
 
-生产前端由 `pnpm --dir frontend run build` 输出到 `frontend/dist`；后端由 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o unigate ./cmd/unigate` 交叉编译为 Linux 静态单二进制，服务器无需 Java 等任何运行时（常驻内存约 50MB，2核2G 即可）。使用同源 HTTPS，静态服务器设置 SPA fallback，并将 `/api` 代理到后端（生产端口 8090，与 `unigate.env` 的 `PORT` 一致）；`UNIGATE_ALLOWED_ORIGIN` 与实际地址一致，生产保留默认 Secure Cookie。本地助手关闭 Secure 仅用于本机 HTTP。GitHub Actions 自动化部署（阿里云 ECS · 宝塔面板）的流水线与一次性初始化步骤见 [部署指南](docs/deployment.md)。
+生产前端由 `pnpm --dir frontend run build` 输出到 `frontend/dist`；后端由 `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o unigate ./cmd/unigate` 交叉编译为 Linux 静态单二进制，服务器无需 Java 等任何运行时（常驻内存约 50MB，2核2G 即可）。使用同源 HTTPS，静态服务器设置 SPA fallback，并将 `/api` 代理到后端（生产端口 8090，与 `unigate.env` 的 `PORT` 一致）；`UNIGATE_ALLOWED_ORIGIN` 与实际地址一致，生产保留默认 Secure Cookie。首页 `/` 是官网首页（Nginx 配置不变）；官网开关与站点对外地址在管理端「站点与品牌」里设置。本地助手关闭 Secure 仅用于本机 HTTP。GitHub Actions 自动化部署（阿里云 ECS · 宝塔面板）的流水线与一次性初始化步骤见 [部署指南](docs/deployment.md)。
 
 保持主密钥稳定，独立保护活动密钥目录及删除墓碑，**恢复旧数据库时不能回滚该目录**。受管文件存于非公开目录。备份覆盖尚需部署方提供证据，清理报告会明确保留未验证状态，不将数据库删除冒充所有副本删除。配置细节见 [后端说明](backend/README.md) 和 [前端说明](frontend/README.md)。
 

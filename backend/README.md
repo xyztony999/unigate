@@ -1,6 +1,6 @@
 # UniGate 后端
 
-Go（gin / log/slog / pgx）、PostgreSQL；编译为静态单二进制，无 JVM。25 表 SQL 迁移以 `go:embed` 内嵌（DDL 与冻结的 V1 逐字节一致），进程启动时自动执行并以 `ug_schema_migration` 记录版本。前端通过同源 `/api/v1` 访问。合同直接内嵌进二进制（`internal/contract/openapi-unigate.json`），85 个操作具有输入及事务内成功响应校验，业务服务负责权限、状态和持久化。
+Go（gin / log/slog / pgx）、PostgreSQL；编译为静态单二进制，无 JVM。26 表 SQL 迁移（0001 基线、0002 品牌单例表、0003 只加列）以 `go:embed` 内嵌（DDL 与冻结的 V1 逐字节一致），进程启动时自动执行并以 `ug_schema_migration` 记录版本。前端通过同源 `/api/v1` 访问。合同直接内嵌进二进制（`internal/contract/openapi-unigate.json`），85 个操作具有输入及事务内成功响应校验，业务服务负责权限、状态和持久化。
 
 配置全部走环境变量（与 Java 版同名）：`UNIGATE_DB_URL` 支持 `jdbc:postgresql://` 前缀并自动转换为 pgx 格式，`PORT` 默认 8080（生产部署用 8090，见 `docs/deployment.md`）。首次启动必须配置 `UNIGATE_DB_URL`、`UNIGATE_DB_USER`、`UNIGATE_DB_PASSWORD`、`UNIGATE_MASTER_KEY`（Base64 编码的 32 字节随机秘密）、`UNIGATE_BOOTSTRAP_USERNAME`、`UNIGATE_BOOTSTRAP_PASSWORD`（至少 12 位）。首次账号创建后必须改密再重新登录；已存在账号不会被启动环境覆盖。忘记密码时运行一次性重置模式 `unigate --reset-password-for=<用户名> --no-web`（或设 `UNIGATE_RESET_PASSWORD_FOR=<用户名>` 并加 `--no-web`）：打印随机临时密码后进程即退出，不启 HTTP，账号强制改密、全部会话失效；部署侧封装为 `deploy/reset-admin.sh`。
 

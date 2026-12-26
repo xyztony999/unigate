@@ -450,3 +450,11 @@ ADR-048执行结果（2026-11-24）：后端 Go 全量重写交付——backend/
 
 2026-12-21 采纳（用户拍板"设置页可改+契约增量"，D0 三选一）。平台新增品牌设置能力：站点名称/logo/favicon/门户宣传语，公开 BrandingGet（ANON，/api/v1/public/branding/detail）+ 管理员 BrandingSave（STAFF ADMIN，/api/v1/identity/branding/save，乐观锁），存 ug_branding 单例表（迁移 0002），契约 85→87 操作、info.version 0.4.0、AA 2.4.3.4（叶 23→24）、FL-A-004（43→44）、新页 A04 /admin/branding（33→34 页）。域名绑定走部署配置多域名白名单（UNIGATE_ALLOWED_ORIGIN env），不进 UI。未配置回退默认 UniGate。域名绑定如未来需 UI 化另行增量。
 ADR-049 补充（2026-12-21）：logo/favicon 配置形态用户裁定为**上传图片**而非 URL 输入——契约 v0.4.1 新增 BrandingUpload（ADMIN multipart，魔数校验 PNG/JPEG/WebP/ICO ≤2MB）与 BrandingAsset（ANON 匿名图片二进制），87→89 操作；上传文件存受管存储 branding/ 目录，文件名 32 位十六进制，SVG 因同源脚本风险不支持。
+
+## ADR-050：官网与帮助中心（应用内官网，受控契约增量 v0.5.0）
+
+2026-12-26 采纳（用户经 /pipeline 入口两道选择题拍板：挂载形态「应用内官网」、开关语义「关介绍，留活动和帮助」）。UniGate 增加官网首页与帮助中心，作为现有 Vue 应用的公开路由：S05 官网首页占根路径 `/`——开启「显示项目介绍」时是完整官网（品牌区、项目介绍、自己部署、开放报名的活动、帮助入口、工作人员登录），关闭时是品牌门户（品牌名称与宣传语、活动、登录与报名指引两卡）；S06 帮助中心 `/help/<slug>`——文档是仓库 docs/help 下的 Markdown，构建时编译进前端，匿名可读，不受开关影响。不新增部署单元：同一个 Go 二进制、同一份静态产物、Nginx 不动，既有 34 个页面路由地址全部不变。不采用 debateTimer 式独立静态站，也不把应用挪到 `/app/`。
+活动对外展示：EventView / EventCreateRequest / EventUpdateRequest 增 publiclyListed，默认 false。它修订了 ADR-044 以来「公开门户不提供活动目录」的口径——活动仍默认凭链接直达、不暴露存在性；只有负责人或管理员显式开启、且活动处于 READY / CHECKIN_OPEN / CHECKIN_PAUSED 时，才经新增的匿名操作 PublicEventList（POST /api/v1/public/event/list，安全查询，沿用列表类操作的 POST 约定）列在首页，结束或归档后自动消失。
+站点对外地址：BrandingView / BrandingSaveRequest 增 siteEnabled、publicUrl。publicUrl 是含协议的源；配置后报名链接与二维码（O01）、终端配对链接（O08）、找回入口（P03 与凭证重发）都按它生成，未配置时沿用当前访问源并明确提示——解决管理员从内网地址进入时生成的链接对外打不开的问题。
+契约与级联：v0.4.1→v0.5.0，89→90 操作；PageSpec 34→36 页；AA 2.4.3.5 官网与帮助中心（叶 24→25）；FL-A-005（44→45）；PRD v1.7 改写 AC-18 并新增 AC-22—26；A04 更名「站点与品牌」。同时更正 BrandingGetResponse / BrandingSaveResponse 的 data 引用（此前指向包络自身）。数据侧只加列（ug_branding.site_enabled / public_url、ug_event.publicly_listed，迁移 0003），不新增表。默认值：官网开、对外展示关。
+不做：服务端渲染或预渲染；官网文案在线编辑；独立静态站或子路径拓扑；文档多语言；评论与评分。需要时另行增量。

@@ -20,3 +20,5 @@ frontend/playwright-report/
 *.log
 __pycache__/
 .DS_Store
+# 帮助中心文档编译产物（docs/help 构建时生成）
+frontend/src/generated/help.json

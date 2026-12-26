@@ -8,13 +8,14 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "typecheck": "vue-tsc --noEmit",
+    "dev": "node scripts/build_help.mjs && vite --host 0.0.0.0",
+    "typecheck": "node scripts/build_help.mjs && vue-tsc --noEmit",
     "build": "pnpm run typecheck && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage && node scripts/record-coverage.mjs",
-    "generate:contract": "python -X utf8 scripts/generate_contract.py"
+    "test": "node scripts/build_help.mjs && vitest run",
+    "test:coverage": "node scripts/build_help.mjs && vitest run --coverage && node scripts/record-coverage.mjs",
+    "generate:contract": "python -X utf8 scripts/generate_contract.py",
+    "generate:help": "node scripts/build_help.mjs"
   },
   "dependencies": {
     "@zxing/browser": "0.2.0",
@@ -29,6 +30,7 @@
     "@vitest/coverage-v8": "4.1.0",
     "@vue/test-utils": "2.4.6",
     "jsdom": "28.1.0",
+    "marked": "18.4.4",
     "typescript": "5.9.3",
     "vite": "8.3.5",
     "vitest": "4.1.0",

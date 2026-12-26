@@ -2,9 +2,9 @@
 
 | 属性 | 值 |
 |---|---|
-| 版本 | v1.0 |
-| 日期 | 2026-10-21 |
-| 状态 | ADR-044确认七项交互，D4归档；v1.2 增 A04 品牌设置（ADR-049，契约 v0.4.0）；运行验证另行执行 |
+| 版本 | v1.4 |
+| 日期 | 2026-12-26 |
+| 状态 | ADR-044确认七项交互，D4归档；v1.2 增 A04 品牌设置（ADR-049，契约 v0.4.0）；v1.4 A04 更名「站点与品牌」并增加官网区（ADR-050，契约 v0.5.0）；运行验证另行执行 |
 | App / 模块 | UniGate Web / unigate |
 | 输入 | API v0.3 / OpenAPI0.3.0；ADR-042/043/044 |
 | 类型 | 业务流程+来源集成+只读报表；页面使用本栈组件语义，不套用SCM引擎 |
@@ -379,13 +379,22 @@
 
 触控/无障碍：触控目标至少48 CSS px、文字+图标表达状态、键盘可操作、错误关联字段、数字输入整数；相机拒绝有工作人员辅助或扫码枪路径。
 
-## A04 品牌设置
+## A04 站点与品牌
 
-路由`/admin/branding`；角色：ADMIN；布局：settings_form；FL：FL-A-004。v1.2 新增（ADR-049）。
+路由`/admin/branding`；角色：ADMIN；布局：settings_form；FL：FL-A-004、FL-A-005。v1.2 新增（ADR-049）；v1.4 更名并增加官网区（ADR-050）。
 
 进入：同源HTTPS；系统管理员会话；深链重新鉴权，不凭客户端路由授权限。
 
 页面组织（v1.3）：页内表单（settings_form 页不做查询弹窗）——站点名称（必填）、logo/favicon 为图片上传控件（选择即上传回填匿名地址，带预览与清除）、门户宣传语；保存后公开端与管理端立即生效；表单上方实时预览品牌区。未配置项省略并回退默认「UniGate」。
+
+页面组织（v1.4）：表单分「官网」与「品牌」两区。
+
+- 官网区：
+  - 「显示项目介绍」开关，默认开。开：首页含「项目介绍」与「自己部署」两段；关：首页只留品牌门户（活动、工作人员登录与活动报名指引）。开关下一行说明当前首页会显示什么：「首页显示：完整官网」或「首页显示：品牌门户（不含项目介绍）」。帮助中心不受这个开关影响。
+  - 「站点对外地址」输入，占位 `https://unigate.example.com`。说明文字：「配置后，报名链接、二维码、终端配对与找回入口都按这个地址生成；不填则按当前访问地址生成。」校验：必须是含 `http://` 或 `https://` 的源，不带路径、查询或片段；不合规时就地提示「请填写完整的站点地址，例如 https://unigate.example.com，不带路径」。留空表示未配置。
+- 品牌区：站点名称（必填）、logo/favicon 图片上传、门户宣传语，同 v1.3。
+
+保存后首页、对外链接即时生效；版本冲突 409 时提示刷新后重填。
 
 ### 查询、表单与系统绑定
 
@@ -395,6 +404,8 @@
 | BrandingGet.logoUrl | logo 地址 | string | readonly_value | 否 | 接口返回；省略回退文字标识 | {"maxLength":500} |
 | BrandingGet.faviconUrl | favicon 地址 | string | readonly_value | 否 | 接口返回；省略回退默认 | {"maxLength":500} |
 | BrandingGet.tagline | 门户宣传语 | string | readonly_value | 否 | 接口返回；门户首屏呈现 | {"maxLength":200} |
+| BrandingGet.siteEnabled | 官网项目介绍 | boolean | readonly_value | 是 | 接口返回；首页据此选择显示的版块 | {} |
+| BrandingGet.publicUrl | 站点对外地址 | string | readonly_value | 否 | 接口返回；省略表示未配置 | {"maxLength":200} |
 | BrandingGet.version | 资料版本 | integer | system_binding | 是 | system；乐观锁 | {"format":"int32","minimum":0} |
 | BrandingSave.operationId | operationId | string | system_binding | 是 | system；幂等编号 | {"format":"uuid"} |
 | BrandingSave.name | 站点名称 | string | text_input | 是 | input；保存后立即生效 | {"minLength":1,"maxLength":80} |
@@ -402,6 +413,8 @@
 | BrandingSave.faviconUrl | favicon 地址 | string | text_input | 可省略 | input；传空清除 | {"maxLength":500} |
 | BrandingAsset.file | 图片文件名 | string | system_binding | 是 | system；匿名图片地址由上传返回 | {"minLength":36,"maxLength":36} |
 | BrandingSave.tagline | 门户宣传语 | string | text_input | 可省略 | input；门户首屏呈现 | {"maxLength":200} |
+| BrandingSave.siteEnabled | 官网项目介绍 | boolean | switch | 否 | input；省略视为关闭 | {} |
+| BrandingSave.publicUrl | 站点对外地址 | string | text_input | 否 | input；传空清除；不合规 422 | {"maxLength":200} |
 | BrandingSave.version | 资料版本 | integer | system_binding | 是 | system；乐观锁，409 需刷新 | {"format":"int32","minimum":0} |
 
 ## 更新记录
@@ -414,3 +427,4 @@
 | v1.1 | 2026-12-10 | UX 使用评审增量 | A01「详情」改记录详情弹窗（记录全字段+针对该记录的可用动作），删除底部「当前选择」堆叠卡；活动授权列表以内联「选活动→查询授权」替代空查询弹窗（GrantList.eventId 必填语义不变）；管理页不显示活动报名二维码。字段绑定与动作表零变更，无新增操作。 |
 | v1.2 | 2026-12-21 | 品牌设置页新增 | ADR-049 契约增量 v0.4.0：新增 A04 品牌设置页（BrandingGet/BrandingSave，页内表单+品牌区预览）；33→34 页。字段绑定仅新增，零变更。 |
 | v1.3 | 2026-12-21 | 图片上传控件 | ADR-049 补充（契约 v0.4.1，+BrandingUpload/BrandingAsset）：logo/favicon 由 URL 输入改图片上传（选择即传、预览、可清除）；字段绑定按新增操作扩展。 |
+| v1.4 | 2026-12-26 | 站点与品牌（ADR-050） | A04 更名「站点与品牌」，路由不变；增加「官网」区：「显示项目介绍」开关与「站点对外地址」输入（校验为含协议的源）。契约 v0.5.0：BrandingGet/BrandingSave 增 siteEnabled、publicUrl，字段绑定仅新增。 |

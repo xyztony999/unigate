@@ -1,6 +1,6 @@
 # UniGate 领域模型
 
-日期：2026-11-11；版本：v2.0（v1.0 于 2026-10-20 由 ADR-041 确认；v2.0 按 ADR-047 以已交付实现为证据源重划上下文与聚合）；状态：ADR-047 采用，文档深度级联完成；Gate 1 待按新基线重跑，代码包结构重构（D-5b）待排期。
+日期：2026-11-11；版本：v2.1（v1.0 于 2026-10-20 由 ADR-041 确认；v2.0 按 ADR-047 以已交付实现为证据源重划上下文与聚合）；状态：ADR-047 采用，文档深度级联完成；Gate 1 待按新基线重跑，代码包结构重构（D-5b）待排期。
 
 ## 本域信息
 
@@ -103,3 +103,4 @@ v1.0 的 ActivityAdmission（Event+RegistrationParty 合一）拆为 EventAdmin/
 - v1.0注记，2026-10-21：确认聚合根标注及阶段引用对齐ADR-041—044；模型边界保持。
 
 - v2.0，2026-11-11：ADR-047 领域重划分：7 上下文改为 8 上下文+平台内核（ActivityAdmission 拆为 EventAdmin/Enrollment/Gate；Reporting 解散为各上下文读侧+Lifecycle 归档快照；Identity/Connection 拆分；DeviceSession 更名 Device 迁至 Gate 并新增 Account 聚合根，共 8 个）。共写白名单显式化（核销事务 Gate↔Enrollment、容量分配 Enrollment→EventAdmin）；子流程 I/O 与过程数据分类不变。
+- v2.1，2026-12-26：ADR-050 官网与帮助中心：Event 聚合新增「对外展示」标记（publiclyListed，默认 false；不是访问能力，只决定官网首页是否列出该活动）；平台内核的站点品牌配置新增「显示项目介绍」开关（siteEnabled）与「站点对外地址」（publicUrl）。聚合根、上下文、共写白名单与过程数据分类不变。
